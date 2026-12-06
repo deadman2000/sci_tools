@@ -548,6 +548,16 @@ namespace SCI_Tools
             }
         }
 
+        protected void SetText(ResMessage res, int noun, int verb, int cond, int seq, int talker, string text)
+        {
+            var msgs = res.GetMessages();
+            var msg = msgs.First(m => m.Noun == noun && m.Verb == verb && m.Cond == cond && m.Seq == seq);
+            if (msg.Text.Equals(text))
+                return;
+
+            msg.Text = text;
+            Changed(res);
+        }
         #endregion
     }
 }
