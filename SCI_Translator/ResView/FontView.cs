@@ -4,6 +4,7 @@ using SCI_Translator.ImageEditor;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
 namespace SCI_Translator.ResView
@@ -40,7 +41,6 @@ namespace SCI_Translator.ResView
         private ToolStripButton tsbGenOutline;
         private System.ComponentModel.IContainer components;
         private ToolStripButton tsbMirror;
-        int _copyInd = -1;
 
         public FontView()
         {
@@ -75,7 +75,6 @@ namespace SCI_Translator.ResView
         {
             var font = (ResFont)Current;
 
-            _copyInd = -1;
             viewer.Sprite = spr = font.GetFont();
 
             FillChars();
@@ -415,14 +414,82 @@ namespace SCI_Translator.ResView
 
         private void tsbCopy_Click(object sender, EventArgs e)
         {
-            _copyInd = viewer.CurrentFrameIndex;
+            if (spr == null || viewer.CurrentFrame == null) return;
+
+            try
+            {
+                using var image = viewer.CreateBitmap(viewer.CurrentFrameIndex);
+                // Flush the image to the system clipboard so it survives closing this instance.
+                Clipboard.SetDataObject(new DataObject(DataFormats.Bitmap, image), true);
+            }
+            catch (ExternalException)
+            {
+                MessageBox.Show(this, "The clipboard is busy. Please try copying again.",
+                    "Copy character", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
         }
 
         private void tsbPaste_Click(object sender, EventArgs e)
         {
-            if (_copyInd == -1) return;
-            spr.Frames[viewer.CurrentFrameIndex] = new SpriteFrame(spr[_copyInd]);
-            UpdateView();
+            if (spr == null || viewer.CurrentFrame == null) return;
+
+            try
+            {
+                using var image = Clipboard.GetImage();
+                if (image == null) return;
+                // SCI stores each glyph dimension in a single byte.
+                if (image.Width > byte.MaxValue || image.Height > byte.MaxValue)
+                {
+                    MessageBox.Show(this, "A character image must be no larger than 255 x 255 pixels.",
+                        "Paste character", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                using var bitmap = new Bitmap(image);
+                var frame = new SpriteFrame(bitmap.Width, bitmap.Height);
+                for (int y = 0; y < bitmap.Height; y++)
+                    for (int x = 0; x < bitmap.Width; x++)
+                    {
+                        var color = bitmap.GetPixel(x, y);
+                        // Composite transparency onto white, then convert to monochrome.
+                        int brightness = (299 * color.R + 587 * color.G + 114 * color.B) * color.A
+                            + 255000 * (255 - color.A);
+                        frame[x, y] = (byte)(brightness < 128000 * 255 ? 1 : 0);
+                    }
+
+                spr.Frames[viewer.CurrentFrameIndex] = frame;
+                FillChars();
+                UpdateView();
+            }
+            catch (ExternalException)
+            {
+                MessageBox.Show(this, "The clipboard is unavailable. Please try pasting again.",
+                    "Paste character", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+            catch (ArgumentException)
+            {
+                MessageBox.Show(this, "The clipboard does not contain a valid character image.",
+                    "Paste character", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+
+        protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+        {
+            // Preserve normal text editing in the character and zoom fields.
+            if (!tscbChar.ComboBox.ContainsFocus && !tscbScale.ComboBox.ContainsFocus)
+            {
+                if (keyData == (Keys.Control | Keys.C))
+                {
+                    tsbCopy_Click(this, EventArgs.Empty);
+                    return true;
+                }
+                if (keyData == (Keys.Control | Keys.V))
+                {
+                    tsbPaste_Click(this, EventArgs.Empty);
+                    return true;
+                }
+            }
+            return base.ProcessCmdKey(ref msg, keyData);
         }
 
         private void tsbGenOutline_Click(object sender, EventArgs e)
@@ -671,7 +738,7 @@ namespace SCI_Translator.ResView
             tsbCopy.ImageTransparentColor = Color.Magenta;
             tsbCopy.Name = "tsbCopy";
             tsbCopy.Size = new Size(29, 25);
-            tsbCopy.Text = "Copy character";
+            tsbCopy.Text = "Copy character (Ctrl+C)";
             tsbCopy.Click += tsbCopy_Click;
             // 
             // tsbPaste
@@ -681,7 +748,7 @@ namespace SCI_Translator.ResView
             tsbPaste.ImageTransparentColor = Color.Magenta;
             tsbPaste.Name = "tsbPaste";
             tsbPaste.Size = new Size(29, 25);
-            tsbPaste.Text = "Paste character";
+            tsbPaste.Text = "Paste character (Ctrl+V)";
             tsbPaste.Click += tsbPaste_Click;
             // 
             // tsbGenOutline
