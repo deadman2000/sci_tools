@@ -10,7 +10,7 @@ namespace SCI_Lib.Resources.Scripts.Sections
 
         public override void Read(byte[] data, ushort offset, int length)
         {
-            int cnt = ReadUShortBE(data, ref offset);
+            int cnt = ReadUShortLE(data, ref offset);
             if (length - 2 == cnt * 4)
                 _isExportWide = true;
             else if (length - 2 == cnt * 2)
@@ -22,11 +22,11 @@ namespace SCI_Lib.Resources.Scripts.Sections
             for (int i = 0; i < cnt; i++)
             {
                 var addr = offset;
-                var val = ReadUShortBE(data, ref offset);
+                var val = ReadUShortLE(data, ref offset);
 
                 if (_isExportWide)
                 {
-                    var zero = ReadUShortBE(data, ref offset);
+                    var zero = ReadUShortLE(data, ref offset);
                     if (zero != 0) throw new FormatException();
                 }
 

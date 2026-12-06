@@ -36,20 +36,20 @@ namespace SCI_Lib.Resources.Scripts1
             var data = Resource.GetContent();
             using var heap = new MemoryStream(data);
 
-            var stringOffset = heap.ReadUShortBE();
+            var stringOffset = heap.ReadUShortLE();
             _stringOffsets = ReadOffsets(heap, stringOffset);
 
             // Skip all to strings
             {
-                var i = heap.ReadUShortBE();
+                var i = heap.ReadUShortLE();
                 if (i > 0) heap.Seek(i * 2, SeekOrigin.Current);
 
                 while (true)
                 {
-                    var magic = heap.ReadUShortBE();
+                    var magic = heap.ReadUShortLE();
                     if (magic == 0) break;
                     if (magic != 0x1234) throw new Exception("Wrong script format");
-                    i = heap.ReadUShortBE();
+                    i = heap.ReadUShortLE();
                     heap.Seek((i - 2) * 2, SeekOrigin.Current);
                 }
             }
@@ -63,12 +63,12 @@ namespace SCI_Lib.Resources.Scripts1
             }
 
             heap.Seek(2, SeekOrigin.Begin);
-            var localsCount = heap.ReadUShortBE();
+            var localsCount = heap.ReadUShortLE();
             LocalVars = new LocalVar[localsCount];
             for (int i = 0; i < localsCount; i++)
             {
                 ushort pos = (ushort)heap.Position;
-                ushort val = heap.ReadUShortBE();
+                ushort val = heap.ReadUShortLE();
 
                 var str = GetStringByOffset(pos, val);
 
@@ -78,7 +78,7 @@ namespace SCI_Lib.Resources.Scripts1
             while (true)
             {
                 var offset = (ushort)heap.Position;
-                var magic = heap.ReadUShortBE();
+                var magic = heap.ReadUShortLE();
                 if (magic == 0)
                     break;
 
@@ -95,10 +95,10 @@ namespace SCI_Lib.Resources.Scripts1
             var oldPos = stream.Position;
             stream.Seek(offset, SeekOrigin.Begin);
 
-            var count = stream.ReadUShortBE();
+            var count = stream.ReadUShortLE();
             var offsets = new ushort[count];
             for (int i = 0; i < count; i++)
-                offsets[i] = stream.ReadUShortBE();
+                offsets[i] = stream.ReadUShortLE();
 
             stream.Seek(oldPos, SeekOrigin.Begin);
             return offsets.ToHashSet();

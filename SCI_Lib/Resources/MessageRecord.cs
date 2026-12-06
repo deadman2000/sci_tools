@@ -53,7 +53,7 @@ namespace SCI_Lib.Resources
         {
             Noun = stream.ReadB();
             Verb = stream.ReadB();
-            TextOffset = stream.ReadUShortBE();
+            TextOffset = stream.ReadUShortLE();
         }
 
         public override void WriteHeader(ByteBuilder bb)
@@ -78,8 +78,8 @@ namespace SCI_Lib.Resources
             Cond = stream.ReadB();
             Seq = stream.ReadB();
             Talker = stream.ReadB();
-            TextOffset = stream.ReadUShortBE();
-            Unknown = stream.Read3ByteBE();
+            TextOffset = stream.ReadUShortLE();
+            Unknown = stream.Read3ByteLE();
         }
 
         public override void WriteHeader(ByteBuilder bb)
@@ -124,7 +124,7 @@ namespace SCI_Lib.Resources
             Cond = stream.ReadB();
             Seq = stream.ReadB();
             Talker = stream.ReadB();
-            TextOffset = stream.ReadUShortBE();
+            TextOffset = stream.ReadUShortLE();
             NounOfRef = stream.ReadB();
             VerbOfRef = stream.ReadB();
             CondOfRef = stream.ReadB();

@@ -38,7 +38,7 @@ namespace SCI_Lib.Resources
                     if ((b & 0x80) > 0) break;
                 }
 
-                var id = ms.Read3ByteLE();
+                var id = ms.Read3ByteBE();
 
                 string str = Package.GameEncoding.GetString(currentWord, 0, pos);
                 words.Add(new Word(str, id));

@@ -34,13 +34,13 @@ namespace SCI_Lib.Resources.View
             var loopsCount = ms.ReadB();
             var const80 = ms.ReadB();
             if (const80 != 0x80) throw new FormatException();
-            _mask = ms.ReadUShortBE();
-            _unknown2 = ms.ReadUShortBE();
-            var palOffset = ms.ReadUShortBE();
+            _mask = ms.ReadUShortLE();
+            _unknown2 = ms.ReadUShortLE();
+            var palOffset = ms.ReadUShortLE();
 
             ushort[] loopOffsets = new ushort[loopsCount];
             for (int i = 0; i < loopsCount; i++)
-                loopOffsets[i] = ms.ReadUShortBE();
+                loopOffsets[i] = ms.ReadUShortLE();
 
             Loops = new List<Loop>(loopsCount);
             for (int i = 0; i < loopsCount; i++)
@@ -49,11 +49,11 @@ namespace SCI_Lib.Resources.View
                 Loops.Add(loop);
 
                 ms.Position = loopOffsets[i];
-                var cellsCount = ms.ReadUShortBE();
+                var cellsCount = ms.ReadUShortLE();
                 ms.Position += 2; // Skip unknown
                 ushort[] cellOffsets = new ushort[cellsCount];
                 for (int j = 0; j < cellsCount; j++)
-                    cellOffsets[j] = ms.ReadUShortBE();
+                    cellOffsets[j] = ms.ReadUShortLE();
 
                 for (int j = 0; j < cellsCount; j++)
                 {
@@ -113,22 +113,22 @@ namespace SCI_Lib.Resources.View
         public void ReadVGA11(byte[] data)
         {
             MemoryStream ms = new(data);
-            var headerSize = ms.ReadUShortBE();
+            var headerSize = ms.ReadUShortLE();
             if (headerSize < 14) throw new FormatException();
             var loopsCount = ms.ReadB();
             _scaleFlags = ms.ReadB();
             _unknown1 = ms.ReadB();
 
             _scaleRes = ms.ReadB();
-            var totalNumberOfCells = ms.ReadUShortBE();
-            var palOffset = ms.ReadUIntBE();
+            var totalNumberOfCells = ms.ReadUShortLE();
+            var palOffset = ms.ReadUIntLE();
             var loopHeaderSize = ms.ReadB();
             if (loopHeaderSize < 16) throw new FormatException();
 
             var cellHeaderSize = ms.ReadB();
             if (cellHeaderSize != 36 && cellHeaderSize != 52) throw new FormatException();
 
-            _nativeResolution = ms.ReadUShortBE();
+            _nativeResolution = ms.ReadUShortLE();
 
             if (palOffset > 0)
             {
@@ -148,7 +148,7 @@ namespace SCI_Lib.Resources.View
                 loop.IsMirror = ms.ReadB() > 0;
                 var cellCount = ms.ReadB();
                 ms.Position += 9;
-                var cellOffset = ms.ReadUIntBE();
+                var cellOffset = ms.ReadUIntLE();
 
                 if (!loop.IsMirror)
                 {
@@ -327,13 +327,13 @@ namespace SCI_Lib.Resources.View
             var compressed = (flags & 0x40) != 0;
             var hasBones = (flags & 0x20) != 0;
 
-            var mirrorBits = ms.ReadUShortBE();
-            ms.ReadUShortBE(); // Unknown
-            var palOffset = ms.ReadUShortBE();
+            var mirrorBits = ms.ReadUShortLE();
+            ms.ReadUShortLE(); // Unknown
+            var palOffset = ms.ReadUShortLE();
 
             ushort[] loopOffsets = new ushort[loopsCount];
             for (int i = 0; i < loopsCount; i++)
-                loopOffsets[i] = ms.ReadUShortBE();
+                loopOffsets[i] = ms.ReadUShortLE();
 
             if (hasPalette && palOffset > 0)
             {
@@ -350,12 +350,12 @@ namespace SCI_Lib.Resources.View
                 Loops.Add(loop);
 
                 ms.Position = loopOffsets[i];
-                var cellsCount = ms.ReadUShortBE();
-                ms.ReadUShortBE(); // Skip unknown
+                var cellsCount = ms.ReadUShortLE();
+                ms.ReadUShortLE(); // Skip unknown
 
                 ushort[] cellOffsets = new ushort[cellsCount];
                 for (int j = 0; j < cellsCount; j++)
-                    cellOffsets[j] = ms.ReadUShortBE();
+                    cellOffsets[j] = ms.ReadUShortLE();
 
                 for (int j = 0; j < cellsCount; j++)
                 {

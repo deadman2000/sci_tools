@@ -25,10 +25,10 @@ namespace SCI_Lib.Resources
             while (!ms.IsEnd() && ms.Peek() != 0xff)
             {
                 var output = ms.ReadString(Package.GameEncoding);
-                var suffixClass = ms.ReadUShortLE();
+                var suffixClass = ms.ReadUShortBE();
                 if (suffixClass == 0xffff) break;
                 var pattern = ms.ReadString(Package.GameEncoding);
-                var inputClass = ms.ReadUShortLE();
+                var inputClass = ms.ReadUShortBE();
                 suffixes.Add(new Suffix(output.TrimStart('*'), suffixClass, pattern.TrimStart('*'), inputClass));
             }
 

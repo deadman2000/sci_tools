@@ -81,13 +81,13 @@ namespace SCI_Lib.Resources.View
             //if (ms.ReadUShortBE() != 1) throw new FormatException();
             //if (ms.ReadB() != 0) throw new FormatException();
 
-            var offsetEnd = ms.ReadUShortBE();
-            var globalMarker = ms.ReadUIntBE();
+            var offsetEnd = ms.ReadUShortLE();
+            var globalMarker = ms.ReadUIntLE();
             ms.Position += 4 + 2;
             //if (ms.ReadUShortBE() != 0) throw new FormatException();
             pal.ColStart = ms.ReadB();
             ms.Position += 3;
-            var colCount = ms.ReadUShortBE();
+            var colCount = ms.ReadUShortLE();
 
             ms.Position += 1;
             pal.Format = ms.ReadB();

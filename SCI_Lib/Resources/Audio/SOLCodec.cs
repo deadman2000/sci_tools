@@ -19,7 +19,7 @@ namespace SCI_Lib.Resources.Audio
                     s += SOLTable[b];
 
                 short value = (short)Clip(s, -32768, 32767);
-                ms.WriteShortBE(value);
+                ms.WriteShortLE(value);
                 s = value;
             }
 

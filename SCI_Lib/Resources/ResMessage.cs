@@ -20,7 +20,7 @@ namespace SCI_Lib.Resources
 
             using (var stream = new MemoryStream(data))
             {
-                header = stream.ReadUIntBE();
+                header = stream.ReadUIntLE();
                 var ver = header / 1000;
                 records = ver switch
                 {
@@ -75,7 +75,7 @@ namespace SCI_Lib.Resources
 
         private List<MessageRecord> ReadV2(MemoryStream stream)
         {
-            ushort count = stream.ReadUShortBE();
+            ushort count = stream.ReadUShortLE();
 
             List<MessageRecord> records = new List<MessageRecord>();
             for (int i = 0; i < count; i++)
@@ -97,8 +97,8 @@ namespace SCI_Lib.Resources
 
         private static List<MessageRecord> ReadV3(Stream stream)
         {
-            ushort end = stream.ReadUShortBE();
-            ushort count = stream.ReadUShortBE();
+            ushort end = stream.ReadUShortLE();
+            ushort count = stream.ReadUShortLE();
 
             List<MessageRecord> records = new List<MessageRecord>(count);
             for (int i = 0; i < count; i++)
@@ -124,9 +124,9 @@ namespace SCI_Lib.Resources
 
         private static List<MessageRecord> ReadV4(MemoryStream stream)
         {
-            ushort end = stream.ReadUShortBE();
-            ushort unknown = stream.ReadUShortBE();
-            ushort count = stream.ReadUShortBE();
+            ushort end = stream.ReadUShortLE();
+            ushort unknown = stream.ReadUShortLE();
+            ushort count = stream.ReadUShortLE();
 
             List<MessageRecord> records = new List<MessageRecord>(count);
             for (int i = 0; i < count; i++)

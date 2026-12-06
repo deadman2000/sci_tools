@@ -51,10 +51,10 @@ namespace SCI_Lib.Resources.Scripts1
 
         public void ReadHeap(MemoryStream heap)
         {
-            var propsCount = heap.ReadUShortBE();
-            _propOffset = heap.ReadUShortBE();
-            _methodsOffset = heap.ReadUShortBE();
-            var mystery = heap.ReadUShortBE();
+            var propsCount = heap.ReadUShortLE();
+            _propOffset = heap.ReadUShortLE();
+            _methodsOffset = heap.ReadUShortLE();
+            var mystery = heap.ReadUShortLE();
             if (mystery != 0) throw new Exception("Wrong script format");
 
             _isInstance = _propOffset == _methodsOffset;
@@ -67,7 +67,7 @@ namespace SCI_Lib.Resources.Scripts1
             for (int i = 5; i < Properties.Length; i++)
             {
                 ushort pos = (ushort)heap.Position;
-                var val = heap.ReadUShortBE();
+                var val = heap.ReadUShortLE();
 
                 var str = Heap.GetStringByOffset(pos, val);
                 Properties[i] = new Property { Value = val, StringValue = str };
@@ -86,21 +86,21 @@ namespace SCI_Lib.Resources.Scripts1
                 for (int i = 0; i < varsCount; i++)
                 {
                     var p = Properties[i];
-                    p.Selector = stream.ReadUShortBE();
+                    p.Selector = stream.ReadUShortLE();
                     p.Name = Owner.Package.GetName(p.Selector);
                 }
             }
 
             // Methods
             stream.Seek(_methodsOffset, SeekOrigin.Begin);
-            var methodsCount = stream.ReadUShortBE();
+            var methodsCount = stream.ReadUShortLE();
             Methods = new Method[methodsCount];
             for (int i = 0; i < methodsCount; i++)
             {
-                var sel = stream.ReadUShortBE();
+                var sel = stream.ReadUShortLE();
 
                 var pos = stream.Position;
-                var offset = stream.ReadUShortBE();
+                var offset = stream.ReadUShortLE();
                 var r = new GlobalRef(Script, (ushort)pos, true, offset);
                 Methods[i] = new Method(this, sel, offset, r);
             }

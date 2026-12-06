@@ -13,13 +13,13 @@ namespace SCI_Lib.Decompression
             var writer = new MemoryStream(result);
             var seeker = new MemoryStream(data, false);
       
-            var lenOffset = seeker.ReadUShortBE();
+            var lenOffset = seeker.ReadUShortLE();
             var looperheads = seeker.ReadB();
             var lhPresent = seeker.ReadB();
-            var lhMask = seeker.ReadUShortBE();
-            var unknown = seeker.ReadUShortBE();
-            var palOffset = seeker.ReadUShortBE();
-            var celTotal = seeker.ReadUShortBE();
+            var lhMask = seeker.ReadUShortLE();
+            var unknown = seeker.ReadUShortLE();
+            var palOffset = seeker.ReadUShortLE();
+            var celTotal = seeker.ReadUShortLE();
             var celCounts = seeker.ReadBytes(lhPresent);
 
             var cc_pos = new int[celTotal];
@@ -30,14 +30,14 @@ namespace SCI_Lib.Decompression
             var cc_lengths = new ushort[celTotal];
             for (int i = 0; i < celTotal; i++)
             {
-                cc_lengths[i] = cellengths.ReadUShortBE();
+                cc_lengths[i] = cellengths.ReadUShortLE();
             }
 
             writer.WriteByte(looperheads);
             writer.WriteByte(0x80);
-            writer.WriteUShortBE(lhMask);
-            writer.WriteUShortBE(unknown);
-            writer.WriteUShortBE(palOffset);
+            writer.WriteUShortLE(lhMask);
+            writer.WriteUShortLE(unknown);
+            writer.WriteUShortLE(palOffset);
 
             var lh_ptr = new MemoryStream(result);
             lh_ptr.Position = writer.Position;
@@ -54,21 +54,21 @@ namespace SCI_Lib.Decompression
                 {
                     if (lh_last == -1) throw new Exception("While reordering view: Loop not present, but can't re-use last loop");
 
-                    lh_ptr.WriteUShortBE((ushort)lh_last);
+                    lh_ptr.WriteUShortLE((ushort)lh_last);
                 }
                 else
                 {
                     lh_last = (int)writer.Position;
 
-                    lh_ptr.WriteUShortBE((ushort)lh_last);
-                    writer.WriteUShortBE(celCounts[w]);
-                    writer.WriteUShortBE(0);
+                    lh_ptr.WriteUShortLE((ushort)lh_last);
+                    writer.WriteUShortLE(celCounts[w]);
+                    writer.WriteUShortLE(0);
 
                     var chptr = writer.Position + 2 * celCounts[w];
 
                     for (var c = 0; c < celCounts[w]; c++)
                     {
-                        writer.WriteUShortBE((ushort)chptr);
+                        writer.WriteUShortLE((ushort)chptr);
                         cc_pos[celindex + c] = (int)chptr;
                         chptr += 8 + cc_lengths[celindex + c]; // BuildCelHeaders + RLE
                     }
@@ -76,7 +76,7 @@ namespace SCI_Lib.Decompression
                     for (int c = 0; c < celCounts[w]; c++)
                     {
                         writer.Write(seeker.ReadBytes(6));
-                        writer.WriteUShortBE(seeker.ReadB());
+                        writer.WriteUShortLE(seeker.ReadB());
                         writer.Seek(cc_lengths[celindex], SeekOrigin.Current);
                         celindex++;
                     }
@@ -115,7 +115,7 @@ namespace SCI_Lib.Decompression
                 for (int c = 0; c < 256; c++)
                     writer.WriteByte((byte)c);
 
-                writer.WriteUIntBE(0); // Skip 4 bytes
+                writer.WriteUIntLE(0); // Skip 4 bytes
                 writer.Write(seeker.ReadBytes(4 * 256));
             }
 

@@ -12,7 +12,7 @@ namespace SCI_Lib.Resources.Scripts.Sections
 
         public override void Read(byte[] data, ushort offset, int length)
         {
-            int cnt = ReadUShortBE(data, ref offset);
+            int cnt = ReadUShortLE(data, ref offset);
             if (length / 2 == cnt + 2)
                 _additionalZero = true;
             else if (length / 2 == cnt + 1)
@@ -27,7 +27,7 @@ namespace SCI_Lib.Resources.Scripts.Sections
             for (int i = 0; i < cnt; i++)
             {
                 var addr = offset;
-                ushort val = ReadUShortBE(data, ref offset);
+                ushort val = ReadUShortLE(data, ref offset);
                 var el = new GlobalRef(_script, addr, false, val);
                 Refs[i] = el;
             }

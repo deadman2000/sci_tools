@@ -23,13 +23,13 @@ namespace SCI_Lib.Resources
             {
                 var br = new ParseTreeBranch
                 {
-                    Id = ms.ReadUShortBE()
+                    Id = ms.ReadUShortLE()
                 };
 
                 List<ushort> values = new(9);
                 for (int k = 0; k < 9; k++)
                 {
-                    var v = ms.ReadUShortBE();
+                    var v = ms.ReadUShortLE();
                     if (v != 0)
                         values.Add(v);
                 }

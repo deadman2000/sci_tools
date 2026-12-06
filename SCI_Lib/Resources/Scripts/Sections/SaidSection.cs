@@ -32,7 +32,7 @@ namespace SCI_Lib.Resources.Scripts.Sections
                 else
                 {
                     ushort off = (ushort)(offset + i);
-                    var word = ReadShortLE(data, ref off);
+                    var word = ReadUShortBE(data, ref off);
                     buff.Add(new SaidData(word));
                     i++;
                 }

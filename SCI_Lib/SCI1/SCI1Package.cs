@@ -53,7 +53,7 @@ namespace SCI_Lib.SCI1
                     throw new FormatException("Wrong format");
 
                 ResType type = (ResType)t;
-                ushort offset = fs.ReadUShortBE();
+                ushort offset = fs.ReadUShortLE();
                 if (off != null) off.RecordsCount = (offset - off.Offset) / entriesSize; // Высчитываем количество записей исходя из границ блоков
 
                 if (type == ResType.End) break;
@@ -68,19 +68,19 @@ namespace SCI_Lib.SCI1
                 fs.Position = offsets[i].Offset;
                 for (int j = 0; j < offsets[i].RecordsCount; j++)
                 {
-                    ushort num = fs.ReadUShortBE();
+                    ushort num = fs.ReadUShortLE();
                     int offset;
                     byte resNum = 0;
 
                     if (_isSCI_11.Value)
                     {
-                        offset = fs.ReadUShortBE();
+                        offset = fs.ReadUShortLE();
                         offset |= fs.ReadByte() << 16;
                         offset <<= 1;
                     }
                     else
                     {
-                        int address = fs.ReadIntBE();
+                        int address = fs.ReadIntLE();
                         resNum = (byte)((address >> 28) & 0x0F);
                         offset = address & 0x0FFFFFFF;
                     }
@@ -139,9 +139,9 @@ namespace SCI_Lib.SCI1
             if ((t < 0x80 || t > 0x91) && t != 0xff)
                 throw new FormatException("Wrong format");
 
-            var offset = fs.ReadUShortBE();
+            var offset = fs.ReadUShortLE();
             fs.Position += 1;
-            var next = fs.ReadUShortBE();
+            var next = fs.ReadUShortLE();
             var bytes = next - offset;
 
             fs.Position = offset;
@@ -166,13 +166,13 @@ namespace SCI_Lib.SCI1
             try
             {
                 ushort prev, curr;
-                prev = fs.ReadUShortBE();
+                prev = fs.ReadUShortLE();
                 count--;
 
                 while (count > 0)
                 {
                     fs.Position += step;
-                    curr = fs.ReadUShortBE();
+                    curr = fs.ReadUShortLE();
                     count--;
 
                     if (curr < prev)
@@ -205,8 +205,8 @@ namespace SCI_Lib.SCI1
                 {
                     foreach (var resOffset in r.Volumes)
                     {
-                        fs.WriteUShortBE(r.Number);
-                        fs.WriteUIntBE((uint)(resOffset.Offset | (resOffset.Num << 28)));
+                        fs.WriteUShortLE(r.Number);
+                        fs.WriteUIntLE((uint)(resOffset.Offset | (resOffset.Num << 28)));
                     }
                 }
 
@@ -215,7 +215,7 @@ namespace SCI_Lib.SCI1
                 fs.Seek(i * 3, SeekOrigin.Begin);
 
                 fs.WriteByte((byte)gr.Key);
-                fs.WriteUShortBE(offset);
+                fs.WriteUShortLE(offset);
 
                 fs.Seek(pos, SeekOrigin.Begin);
                 i++;
@@ -224,7 +224,7 @@ namespace SCI_Lib.SCI1
 
             fs.Seek(i * 3, SeekOrigin.Begin);
             fs.WriteByte(0xff);
-            fs.WriteUShortBE(offset);
+            fs.WriteUShortLE(offset);
         }
 
         public override ResourceFileInfo LoadResourceInfo(string resourceFileName, int offset)

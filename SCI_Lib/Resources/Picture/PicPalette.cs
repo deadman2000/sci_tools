@@ -19,7 +19,7 @@ namespace SCI_Lib.Resources.Picture
         {
             mapping = new byte[256];
             stream.Read(mapping, 0, mapping.Length);
-            ts = stream.ReadIntBE();
+            ts = stream.ReadIntLE();
 
             Colors = new PalColor[256];
 

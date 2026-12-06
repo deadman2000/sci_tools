@@ -20,16 +20,16 @@ namespace SCI_Lib.Resources
             stream.Write(data, 0, data.Length);
             stream.Seek(0, SeekOrigin.Begin);
 
-            var zero = stream.ReadUShortBE();
+            var zero = stream.ReadUShortLE();
             if (zero != 0) throw new Exception("Wrong font format");
 
-            var charCount = stream.ReadUShortBE();
+            var charCount = stream.ReadUShortLE();
             var spr = new SCIFont();
-            spr.FontHeight = stream.ReadUShortBE();
+            spr.FontHeight = stream.ReadUShortLE();
 
             ushort[] offsets = new ushort[charCount];
             for (int i = 0; i < charCount; i++)
-                offsets[i] = stream.ReadUShortBE();
+                offsets[i] = stream.ReadUShortLE();
 
             byte bit;
             byte c;

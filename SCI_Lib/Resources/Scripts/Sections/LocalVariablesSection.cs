@@ -12,7 +12,7 @@ namespace SCI_Lib.Resources.Scripts.Sections
 
             for (int i = 0; i < Vars.Length; i++)
             {
-                Vars[i] = ReadUShortBE(data, ref offset);
+                Vars[i] = ReadUShortLE(data, ref offset);
             }
         }
 

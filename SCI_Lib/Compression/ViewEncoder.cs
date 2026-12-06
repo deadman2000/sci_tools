@@ -24,13 +24,13 @@ namespace SCI_Lib.Compression
 
             seeker.Position++;
 
-            var lhMask = seeker.ReadUShortBE();
-            var unknown = seeker.ReadUShortBE();
-            var palOffset = seeker.ReadUShortBE();
+            var lhMask = seeker.ReadUShortLE();
+            var unknown = seeker.ReadUShortLE();
+            var palOffset = seeker.ReadUShortLE();
 
             ushort[] loops = new ushort[looperheads];
             for (int i = 0; i < looperheads; i++)
-                loops[i] = seeker.ReadUShortBE();
+                loops[i] = seeker.ReadUShortLE();
 
             var cellcounts = new List<byte>();
             var cc_pos = new List<ushort>();
@@ -50,20 +50,20 @@ namespace SCI_Lib.Compression
                 else
                 {
                     seeker.Position = loops[l];
-                    var cnt = (byte)seeker.ReadUShortBE();
+                    var cnt = (byte)seeker.ReadUShortLE();
                     cellcounts.Add(cnt);
                     seeker.Position += 2; // const 0000
 
                     for (int j = 0; j < cnt; j++)
                     {
-                        var adr = seeker.ReadUShortBE();
+                        var adr = seeker.ReadUShortLE();
                         cc_pos.Add(adr);
 
                         celHeader.Position = adr;
-                        writer.WriteUShortBE(w = celHeader.ReadUShortBE());
-                        writer.WriteUShortBE(h = celHeader.ReadUShortBE());
-                        writer.WriteUShortBE(celHeader.ReadUShortBE());
-                        writer.WriteByte((byte)celHeader.ReadUShortBE());
+                        writer.WriteUShortLE(w = celHeader.ReadUShortLE());
+                        writer.WriteUShortLE(h = celHeader.ReadUShortLE());
+                        writer.WriteUShortLE(celHeader.ReadUShortLE());
+                        writer.WriteByte((byte)celHeader.ReadUShortLE());
                         cc_size.Add((ushort)(w * h));
                     }
                 }
@@ -114,17 +114,17 @@ namespace SCI_Lib.Compression
             writer.Position = lenOffset;
             for (int i = 0; i < cc_length.Length; i++)
             {
-                writer.WriteUShortBE(cc_length[i]);
+                writer.WriteUShortLE(cc_length[i]);
             }
             
             writer.Position = 0;
-            writer.WriteUShortBE((ushort)(lenOffset - 2));
+            writer.WriteUShortLE((ushort)(lenOffset - 2));
             writer.WriteByte(looperheads);
             writer.WriteByte((byte)cellcounts.Count); // lhPresent
-            writer.WriteUShortBE(lhMask);
-            writer.WriteUShortBE(unknown);
-            writer.WriteUShortBE(palOffset);
-            writer.WriteUShortBE((ushort)cellcounts.Sum(c => c)); // celTotal
+            writer.WriteUShortLE(lhMask);
+            writer.WriteUShortLE(unknown);
+            writer.WriteUShortLE(palOffset);
+            writer.WriteUShortLE((ushort)cellcounts.Sum(c => c)); // celTotal
             writer.Write(cellcounts.ToArray());
 
             if (exchange)

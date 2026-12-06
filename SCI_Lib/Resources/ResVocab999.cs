@@ -35,19 +35,19 @@ namespace SCI_Lib.Resources
         private static string[] ReadIndicies(byte[] data)
         {
             var ms = new MemoryStream(data);
-            int cnt = ms.ReadUShortBE();
+            int cnt = ms.ReadUShortLE();
             if (cnt > 0xff) return null;
 
             string[] lines = new string[cnt];
             ushort[] offsets = new ushort[cnt];
 
             for (int i = 0; i < cnt; i++)
-                offsets[i] = ms.ReadUShortBE();
+                offsets[i] = ms.ReadUShortLE();
 
             for (int i = 0; i < cnt; i++)
             {
                 ms.Position = offsets[i];
-                var len = ms.ReadUShortBE();
+                var len = ms.ReadUShortLE();
                 lines[i] = Encoding.ASCII.GetString(ms.ReadBytes(len));
             }
 

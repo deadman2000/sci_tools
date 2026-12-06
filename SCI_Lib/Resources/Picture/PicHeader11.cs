@@ -32,21 +32,21 @@ namespace SCI_Lib.Resources.Picture
 
         private void ReadStream(Stream stream)
         {
-            Size = stream.ReadUShortBE();
+            Size = stream.ReadUShortLE();
             NumPriorities = stream.ReadB();
             PriBandCount = stream.ReadB();
             CelCount = stream.ReadB();
             Unknown = stream.ReadB();
-            XVanish = stream.ReadUShortBE();
-            YVanish = stream.ReadUShortBE();
-            ViewAngle = stream.ReadUShortBE();
-            VectorDataSize = stream.ReadUIntBE();
-            VectorDataOffset = stream.ReadUIntBE();
-            PriCelOffset = stream.ReadUIntBE();
-            CtlCelOffset = stream.ReadUIntBE();
-            PaletteOffset = stream.ReadUIntBE();
-            CelHeaderOffset = stream.ReadUIntBE();
-            Unknown2 = stream.ReadUIntBE();
+            XVanish = stream.ReadUShortLE();
+            YVanish = stream.ReadUShortLE();
+            ViewAngle = stream.ReadUShortLE();
+            VectorDataSize = stream.ReadUIntLE();
+            VectorDataOffset = stream.ReadUIntLE();
+            PriCelOffset = stream.ReadUIntLE();
+            CtlCelOffset = stream.ReadUIntLE();
+            PaletteOffset = stream.ReadUIntLE();
+            CelHeaderOffset = stream.ReadUIntLE();
+            Unknown2 = stream.ReadUIntLE();
         }
 
         public void Write(ByteBuilder bb)

@@ -27,23 +27,23 @@ namespace SCI_Lib.Resources
         {
             _data = GetContent();
             using var ms = new MemoryStream(_data);
-            var strOffset = ms.ReadUShortBE();
+            var strOffset = ms.ReadUShortLE();
 
             // Read strings
             ms.Position = strOffset;
-            var count = ms.ReadUShortBE();
+            var count = ms.ReadUShortLE();
 
             _strProps = new ushort[count];
             _strAddr = new ushort[count];
             _strings = new string[count];
 
             for (int i = 0; i < count; i++)
-                _strProps[i] = ms.ReadUShortBE();
+                _strProps[i] = ms.ReadUShortLE();
 
             for (int i = 0; i < _strProps.Length; i++)
             {
                 ms.Position = _strProps[i];
-                var addr = ms.ReadUShortBE();
+                var addr = ms.ReadUShortLE();
                 _strAddr[i] = addr;
 
                 ms.Position = addr;
@@ -56,7 +56,7 @@ namespace SCI_Lib.Resources
             if (_data == null) return GetContent();
 
             using var ms = new MemoryStream();
-            ms.WriteUShortBE(0);
+            ms.WriteUShortLE(0);
             ms.Write(_data, 2, _strAddr[0] - 2);
 
             var newAddr = new ushort[_strings.Length];
@@ -71,19 +71,19 @@ namespace SCI_Lib.Resources
 
             // Strings map
             var mapAddr = (ushort)ms.Position;
-            ms.WriteUShortBE((ushort)_strings.Length);
+            ms.WriteUShortLE((ushort)_strings.Length);
             for (int i = 0; i < _strProps.Length; i++)
-                ms.WriteUShortBE(_strProps[i]);
+                ms.WriteUShortLE(_strProps[i]);
 
             // Replace address map
             ms.Position = 0;
-            ms.WriteUShortBE(mapAddr);
+            ms.WriteUShortLE(mapAddr);
 
             // Replace string addresses
             for (int i = 0; i < _strProps.Length; i++)
             {
                 ms.Position = _strProps[i];
-                ms.WriteUShortBE(newAddr[i]);
+                ms.WriteUShortLE(newAddr[i]);
             }
 
             return ms.ToArray();

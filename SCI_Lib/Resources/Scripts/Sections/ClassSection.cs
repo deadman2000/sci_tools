@@ -31,22 +31,22 @@ namespace SCI_Lib.Resources.Scripts.Sections
 
         public override void Read(byte[] data, ushort offset, int length)
         {
-            var magic = ReadUShortBE(data, ref offset);
+            var magic = ReadUShortLE(data, ref offset);
             if (magic != 0x1234)
                 throw new Exception("Wrong class magic");
 
-            var varOffset = ReadUShortBE(data, ref offset);
+            var varOffset = ReadUShortLE(data, ref offset);
             if (varOffset != 0)
                 throw new Exception("Wrong class var offset");
 
-            funcList = ReadUShortBE(data, ref offset);
-            int propsCount = ReadUShortBE(data, ref offset);
+            funcList = ReadUShortLE(data, ref offset);
+            int propsCount = ReadUShortLE(data, ref offset);
 
             Properties = new PropertyElement[propsCount];
             for (int i = 0; i < propsCount; i++)
             {
                 var addr = offset;
-                var val = ReadUShortBE(data, ref offset);
+                var val = ReadUShortLE(data, ref offset);
                 Properties[i] = new PropertyElement(this, i, addr, val);
             }
 
@@ -55,19 +55,19 @@ namespace SCI_Lib.Resources.Scripts.Sections
                 _propNamesInd = new ushort[propsCount];
                 for (int i = 0; i < propsCount; i++)
                 {
-                    var selector = ReadUShortBE(data, ref offset);
+                    var selector = ReadUShortLE(data, ref offset);
                     _propNamesInd[i] = selector;
                     Properties[i].Name = Package.GetName(selector);
                     Properties[i].NameSel = selector;
                 }
             }
 
-            int fs = ReadUShortBE(data, ref offset);
+            int fs = ReadUShortLE(data, ref offset);
             FuncNamesInd = new ushort[fs];
             FuncNames = new string[fs];
             for (int i = 0; i < fs; i++)
             {
-                var ind = ReadUShortBE(data, ref offset);
+                var ind = ReadUShortLE(data, ref offset);
                 FuncNamesInd[i] = ind;
                 FuncNames[i] = Package.GetName(ind);
             }
@@ -78,7 +78,7 @@ namespace SCI_Lib.Resources.Scripts.Sections
             for (int i = 0; i < fs; i++)
             {
                 var addr = offset;
-                FuncCode[i] = new GlobalRef(_script, addr, true, ReadUShortBE(data, ref offset));
+                FuncCode[i] = new GlobalRef(_script, addr, true, ReadUShortLE(data, ref offset));
             }
 
             //_script.Register(Selectors[0]);

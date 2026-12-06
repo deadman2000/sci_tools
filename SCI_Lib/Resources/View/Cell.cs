@@ -83,8 +83,8 @@ namespace SCI_Lib.Resources.View
 
         public void ReadEVGA(Stream stream, bool isVGA, int boneCount)
         {
-            Width = stream.ReadUShortBE();
-            Height = stream.ReadUShortBE();
+            Width = stream.ReadUShortLE();
+            Height = stream.ReadUShortLE();
             X = stream.ReadB();
             Y = stream.ReadB();
             TransparentColor = stream.ReadB();
@@ -129,22 +129,22 @@ namespace SCI_Lib.Resources.View
             var ms = new MemoryStream(data);
             ms.Seek(offset, SeekOrigin.Begin);
 
-            Width = ms.ReadUShortBE();
-            Height = ms.ReadUShortBE();
-            X = ms.ReadShortBE();
-            Y = ms.ReadShortBE();
+            Width = ms.ReadUShortLE();
+            Height = ms.ReadUShortLE();
+            X = ms.ReadShortLE();
+            Y = ms.ReadShortLE();
             TransparentColor = ms.ReadB();
 
             _always_0xa = ms.ReadB();
             var temp2 = ms.ReadB();
             var temp3 = ms.ReadB();
-            var totalCellDataSize = ms.ReadUIntBE();
-            var rleCellDataSize = ms.ReadUIntBE();
-            PaletteOffset = ms.ReadUIntBE();
-            var offsetRLE = ms.ReadUIntBE();
+            var totalCellDataSize = ms.ReadUIntLE();
+            var rleCellDataSize = ms.ReadUIntLE();
+            PaletteOffset = ms.ReadUIntLE();
+            var offsetRLE = ms.ReadUIntLE();
             if (offsetRLE == 0) throw new FormatException();
-            var offsetLiteral = ms.ReadUIntBE();
-            var perRowOffsets = ms.ReadUIntBE();
+            var offsetLiteral = ms.ReadUIntLE();
+            var perRowOffsets = ms.ReadUIntLE();
             if (_always_0xa == 0xa || _always_0xa == 0x8a)
             {
                 if (offsetLiteral == 0) throw new FormatException();

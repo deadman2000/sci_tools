@@ -14,10 +14,10 @@ namespace SCI_Lib.SCI1
             {
                 fs.Position = offset;
                 ResT = (byte)fs.ReadByte();
-                ResNr = fs.ReadUShortBE();
-                CompSize = (ushort)(fs.ReadUShortBE() - 4);
-                DecompSize = fs.ReadUShortBE();
-                Method = fs.ReadUShortBE();
+                ResNr = fs.ReadUShortLE();
+                CompSize = (ushort)(fs.ReadUShortLE() - 4);
+                DecompSize = fs.ReadUShortLE();
+                Method = fs.ReadUShortLE();
             }
         }
 
@@ -33,10 +33,10 @@ namespace SCI_Lib.SCI1
         public override void Write(Stream stream)
         {
             stream.WriteByte(ResT);
-            stream.WriteUShortBE(ResNr);
-            stream.WriteUShortBE((ushort)(CompSize + 4));
-            stream.WriteUShortBE(DecompSize);
-            stream.WriteUShortBE(Method);
+            stream.WriteUShortLE(ResNr);
+            stream.WriteUShortLE((ushort)(CompSize + 4));
+            stream.WriteUShortLE(DecompSize);
+            stream.WriteUShortLE(Method);
         }
 
         public override int HeadSize => 9;

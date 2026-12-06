@@ -6,69 +6,69 @@ namespace SCI_Lib.Utils
 {
     public static class StreamExtensions
     {
-        public static ushort ReadUShortBE(this Stream stream)
+        public static ushort ReadUShortLE(this Stream stream)
         {
             return (ushort)(stream.ReadByte() | (stream.ReadByte() << 8));
         }
 
-        public static short ReadShortBE(this Stream stream)
+        public static short ReadShortLE(this Stream stream)
         {
             return (short)(stream.ReadByte() | (stream.ReadByte() << 8));
         }
 
-        public static void WriteUShortBE(this Stream stream, ushort val)
+        public static void WriteUShortLE(this Stream stream, ushort val)
         {
             stream.WriteByte((byte)val);
             stream.WriteByte((byte)(val >> 8));
         }
 
-        public static void WriteShortBE(this Stream stream, short val)
+        public static void WriteShortLE(this Stream stream, short val)
         {
             stream.WriteByte((byte)val);
             stream.WriteByte((byte)(val >> 8));
         }
 
-        public static ushort ReadUShortLE(this Stream stream)
+        public static ushort ReadUShortBE(this Stream stream)
         {
             return (ushort)((stream.ReadByte() << 8) | stream.ReadByte());
         }
 
-        public static void WriteUShortLE(this Stream stream, ushort val)
+        public static void WriteUShortBE(this Stream stream, ushort val)
         {
             stream.WriteByte((byte)(val >> 8));
             stream.WriteByte((byte)val);
-        }
-
-        public static int Read3ByteBE(this Stream stream)
-        {
-            return stream.ReadByte() | (stream.ReadByte() << 8) | (stream.ReadByte() << 16);
         }
 
         public static int Read3ByteLE(this Stream stream)
         {
-            return (stream.ReadByte() << 16) | (stream.ReadByte() << 8) | stream.ReadByte();
+            return stream.ReadByte() | (stream.ReadByte() << 8) | (stream.ReadByte() << 16);
         }
 
-        public static void Write3ByteBE(this Stream stream, int val)
+        public static int Read3ByteBE(this Stream stream)
         {
-            stream.WriteByte((byte)val);
-            stream.WriteByte((byte)(val >> 8));
-            stream.WriteByte((byte)(val >> 16));
+            return (stream.ReadByte() << 16) | (stream.ReadByte() << 8) | stream.ReadByte();
         }
 
         public static void Write3ByteLE(this Stream stream, int val)
         {
+            stream.WriteByte((byte)val);
+            stream.WriteByte((byte)(val >> 8));
+            stream.WriteByte((byte)(val >> 16));
+        }
+
+        public static void Write3ByteBE(this Stream stream, int val)
+        {
             stream.WriteByte((byte)(val >> 16));
             stream.WriteByte((byte)(val >> 8));
             stream.WriteByte((byte)val);
         }
 
-        public static int ReadIntBE(this Stream stream)
+        public static int ReadIntLE(this Stream stream)
         {
             return stream.ReadByte() | (stream.ReadByte() << 8) | (stream.ReadByte() << 16) | (stream.ReadByte() << 24);
         }
 
-        public static void WriteIntBE(this Stream stream, int val)
+        public static void WriteIntLE(this Stream stream, int val)
         {
             stream.WriteByte((byte)val);
             stream.WriteByte((byte)(val >> 8));
@@ -76,12 +76,12 @@ namespace SCI_Lib.Utils
             stream.WriteByte((byte)(val >> 24));
         }
 
-        public static uint ReadUIntBE(this Stream stream)
+        public static uint ReadUIntLE(this Stream stream)
         {
             return (uint)(stream.ReadByte() | (stream.ReadByte() << 8) | (stream.ReadByte() << 16) | (stream.ReadByte() << 24));
         }
 
-        public static void WriteUIntBE(this Stream stream, uint val)
+        public static void WriteUIntLE(this Stream stream, uint val)
         {
             stream.WriteByte((byte)val);
             stream.WriteByte((byte)(val >> 8));
@@ -89,7 +89,7 @@ namespace SCI_Lib.Utils
             stream.WriteByte((byte)(val >> 24));
         }
 
-        public static void WriteUIntLE(this Stream stream, uint val)
+        public static void WriteUIntBE(this Stream stream, uint val)
         {
             stream.WriteByte((byte)(val >> 24));
             stream.WriteByte((byte)(val >> 16));
@@ -102,7 +102,7 @@ namespace SCI_Lib.Utils
             stream.Write(buffer, 0, buffer.Length);
         }
 
-        public static uint ReadUIntLE(this Stream stream)
+        public static uint ReadUIntBE(this Stream stream)
         {
             return (uint)((stream.ReadByte() << 24) | (stream.ReadByte() << 16) | (stream.ReadByte() << 8) | stream.ReadByte());
         }

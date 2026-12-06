@@ -13,36 +13,39 @@ namespace Tests
             const int V = 0x01020304;
 
             MemoryStream mem = new MemoryStream();
-            mem.WriteIntBE(V);
+            mem.WriteIntLE(V);
+            CollectionAssert.AreEqual(new byte[] { 0x04, 0x03, 0x02, 0x01 }, mem.ToArray());
 
             mem.Position = 0;
-            var val = mem.ReadIntBE();
+            var val = mem.ReadIntLE();
 
             ClassicAssert.AreEqual(V, val);
-        }
-
-        [Test]
-        public void UShortBETest()
-        {
-            MemoryStream mem = new MemoryStream();
-            mem.WriteUShortBE(1);
-
-            mem.Position = 0;
-            var val = mem.ReadUShortBE();
-
-            ClassicAssert.AreEqual(1, val);
         }
 
         [Test]
         public void UShortLETest()
         {
             MemoryStream mem = new MemoryStream();
-            mem.WriteUShortLE(1);
+            mem.WriteUShortLE(0x1234);
+            CollectionAssert.AreEqual(new byte[] { 0x34, 0x12 }, mem.ToArray());
 
             mem.Position = 0;
             var val = mem.ReadUShortLE();
 
-            ClassicAssert.AreEqual(1, val);
+            ClassicAssert.AreEqual(0x1234, val);
+        }
+
+        [Test]
+        public void UShortBETest()
+        {
+            MemoryStream mem = new MemoryStream();
+            mem.WriteUShortBE(0x1234);
+            CollectionAssert.AreEqual(new byte[] { 0x12, 0x34 }, mem.ToArray());
+
+            mem.Position = 0;
+            var val = mem.ReadUShortBE();
+
+            ClassicAssert.AreEqual(0x1234, val);
         }
     }
 }

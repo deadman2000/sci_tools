@@ -12,12 +12,12 @@ namespace SCI_Lib.SCI0
         {
             using FileStream fs = File.OpenRead(path);
             fs.Position = offset;
-            var id = fs.ReadUShortBE();
+            var id = fs.ReadUShortLE();
             ResT = (byte)(id >> 11);
             ResNr = (ushort)(id & 0x7ff);
-            CompSize = fs.ReadUShortBE();
-            DecompSize = fs.ReadUShortBE();
-            Method = fs.ReadUShortBE();
+            CompSize = fs.ReadUShortLE();
+            DecompSize = fs.ReadUShortLE();
+            Method = fs.ReadUShortLE();
         }
 
         public override int HeadSize => 8;

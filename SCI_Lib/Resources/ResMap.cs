@@ -32,8 +32,8 @@ namespace SCI_Lib.Resources
             {
                 if (recordSize == 5)
                 {
-                    var num = ms.ReadUShortBE();
-                    offset += ms.Read3ByteBE();
+                    var num = ms.ReadUShortLE();
+                    offset += ms.Read3ByteLE();
                     _offsets[i] = new(num, offset);
                 }
                 else

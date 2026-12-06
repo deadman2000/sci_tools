@@ -50,12 +50,12 @@ namespace SCI_Lib.Resources.Audio
             {
                 ms.Seek(2, SeekOrigin.Begin);
             }
-            var offset = ms.ReadIntBE();
+            var offset = ms.ReadIntLE();
             while (true)
             {
-                var n = ms.ReadUIntLE();
+                var n = ms.ReadUIntBE();
                 if (n == 0xffffffff) break;
-                offset += ms.Read3ByteBE();
+                offset += ms.Read3ByteLE();
                 Samples.Add(new(audStream, offset, n));
             }
         }
@@ -82,13 +82,13 @@ namespace SCI_Lib.Resources.Audio
         public void SaveMap()
         {
             using var file = File.OpenWrite(_mapPath);
-            file.WriteUShortLE(0x9000);
-            file.WriteUIntBE((uint)Samples[0].Offset);
+            file.WriteUShortBE(0x9000);
+            file.WriteUIntLE((uint)Samples[0].Offset);
             var lastOffset = Samples[0].Offset;
             foreach (var sample in Samples)
             {
-                file.WriteUIntLE(sample.Number);
-                file.Write3ByteBE((int)(sample.Offset - lastOffset));
+                file.WriteUIntBE(sample.Number);
+                file.Write3ByteLE((int)(sample.Offset - lastOffset));
                 lastOffset = sample.Offset;
             }
 

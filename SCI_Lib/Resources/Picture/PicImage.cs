@@ -16,11 +16,11 @@ namespace SCI_Lib.Resources.Picture
         public PicImage(Stream stream) : base(0x01)
         {
             _coord = stream.ReadPicAbsCoord();
-            ushort size = stream.ReadUShortBE();
+            ushort size = stream.ReadUShortLE();
             var startPos = stream.Position;
 
-            Width = stream.ReadUShortBE();
-            Height = stream.ReadUShortBE();
+            Width = stream.ReadUShortLE();
+            Height = stream.ReadUShortLE();
             stream.Seek(2, SeekOrigin.Current);
             _transpCol = stream.ReadB();
             stream.Seek(1, SeekOrigin.Current);

@@ -67,9 +67,9 @@ namespace SCI_Lib.Resources.Audio
             var formatType = Encoding.ASCII.GetString(formatTypeBytes);
             if (formatType != "SOL\0") throw new NotImplementedException();
 
-            Rate = _stream.ReadUShortBE();
+            Rate = _stream.ReadUShortLE();
             Flags = (SolFlags)_stream.ReadB();
-            _dataSize = _stream.ReadIntBE();
+            _dataSize = _stream.ReadIntLE();
             _dataOffset = _stream.Position;
             Size = 2 + headerSize + _dataSize;
         }
@@ -77,7 +77,7 @@ namespace SCI_Lib.Resources.Audio
         private void ReadRiffHeader()
         {
             _stream.Seek(4, SeekOrigin.Current);
-            Size = (int)(_stream.ReadUIntBE() + 8);
+            Size = (int)(_stream.ReadUIntLE() + 8);
         }
 
         public byte[] ExtractSOL()
@@ -93,9 +93,9 @@ namespace SCI_Lib.Resources.Audio
             ms.WriteByte(12); // header size
             var a = Encoding.ASCII.GetBytes("SOL\0");
             ms.Write(a);
-            ms.WriteUShortBE(22050); // Rate
+            ms.WriteUShortLE(22050); // Rate
             ms.WriteByte((byte)(SolFlags.Compressed | SolFlags.Is16Bit | SolFlags.IsSigned));
-            ms.WriteIntBE(data.Length);
+            ms.WriteIntLE(data.Length);
             ms.WriteByte(0);
             ms.Write(data);
             var size = ms.Position;

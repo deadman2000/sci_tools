@@ -43,8 +43,8 @@ namespace SCI_Lib.SCI0
 
             while (true)
             {
-                ushort typeNum = fs.ReadUShortBE();
-                uint fnOffset = fs.ReadUIntBE();
+                ushort typeNum = fs.ReadUShortLE();
+                uint fnOffset = fs.ReadUIntLE();
                 if (typeNum == 0xffff && fnOffset == 0xffffffff) break;
 
                 var type = SCI0_ResMap[typeNum >> 11];

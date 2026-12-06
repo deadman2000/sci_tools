@@ -66,15 +66,15 @@ namespace SCI_Lib.Resources.Scripts1
             var heapRes = Package.GetResource<ResHeap>(Resource.Number);
             _heap = heapRes.GetHeap();
 
-            var heapPointersOffset = stream.ReadUShortBE();
-            _unknown = stream.ReadIntBE();
+            var heapPointersOffset = stream.ReadUShortLE();
+            _unknown = stream.ReadIntLE();
 
-            var exportsCount = stream.ReadUShortBE();
+            var exportsCount = stream.ReadUShortLE();
             Exports = new GlobalRef[exportsCount];
             for (int i = 0; i < exportsCount; i++)
             {
                 var address = (ushort)stream.Position;
-                var exportOffset = stream.ReadUShortBE();
+                var exportOffset = stream.ReadUShortLE();
                 if (exportOffset != 0)
                     Exports[i] = new GlobalRef(this, address, true, exportOffset) { CanBeInvalid = true, Source = "EXPORT" };
             }
@@ -99,12 +99,12 @@ namespace SCI_Lib.Resources.Scripts1
             }*/
 
             stream.Seek(heapPointersOffset, SeekOrigin.Begin);
-            int count = stream.ReadUShortBE();
+            int count = stream.ReadUShortLE();
             HeapPointers = new BaseElement[count];
             for (int i = 0; i < HeapPointers.Length; i++)
             {
                 var pos = stream.Position;
-                var offset = stream.ReadUShortBE();
+                var offset = stream.ReadUShortLE();
                 if (offset != 0)
                 {
                     HeapPointers[i] = new GlobalRef(this, (ushort)pos, true, offset) { Source = "HEAP" };

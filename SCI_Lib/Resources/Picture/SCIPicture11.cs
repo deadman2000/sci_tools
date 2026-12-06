@@ -35,7 +35,7 @@ namespace SCI_Lib.Resources.Picture
 
             _priBars = new ushort[_header.PriBandCount];
             for (int i = 0; i < _priBars.Length; i++)
-                _priBars[i] = stream.ReadUShortBE();
+                _priBars[i] = stream.ReadUShortLE();
 
             if (_header.CtlCelOffset > 0)
             {
