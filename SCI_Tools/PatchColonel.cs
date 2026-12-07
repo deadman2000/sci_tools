@@ -5,6 +5,7 @@ using SCI_Lib.Resources;
 using SCI_Lib.Resources.Scripts;
 using SCI_Lib.Resources.Scripts.Elements;
 using SCI_Lib.Resources.Scripts.Sections;
+using SCI_Lib.Resources.View;
 
 namespace SCI_Tools
 {
@@ -26,6 +27,7 @@ namespace SCI_Tools
             PatchScr385();
             PatchScr413();
             PatchScr777();
+            PatchView184();
             PatchScr781();
 
             CBSkipButtonReplace(37, 'e');
@@ -275,23 +277,210 @@ namespace SCI_Tools
             }
         }
 
+        private ushort _lofsaAddr = 0xF000;
+
         private void PatchScr777()
         {
             // Смещаем капли крови
             var res = _translate.GetResource<ResScript>(777);
             var scr = res.GetScript() as Script;
             var drip1 = scr.Get<ClassSection>().First(c => c.Name == "Drip1");
-            if (drip1.Properties[4].Value == 165) return;
+            if (drip1.Properties[4].Value != 165)
+            {
+                drip1.Properties[4].Value = 165; // Y
+                drip1.Properties[5].Value = 41;  // X
 
-            drip1.Properties[4].Value = 165; // Y
-            drip1.Properties[5].Value = 41;  // X
+                var drip3 = scr.Get<ClassSection>().First(c => c.Name == "Drip3");
+                drip3.Properties[4].Value = 164; // Y
+                drip3.Properties[5].Value = 295; // X
 
-            var drip3 = scr.Get<ClassSection>().First(c => c.Name == "Drip3");
-            drip3.Properties[4].Value = 164; // Y
-            drip3.Properties[5].Value = 295; // X
+                Changed(res);
+            }
+
+            // DOS рисует cel только до 255 пикселей. Правые половины — клоны
+            // Title (цикл 2) и Blood (цикл 3) в свободных локалах 0x3e и 0x3f.
+            if (scr.Get<CodeSection>().Any(code => code.Operators.Any(op => op.Type == 0xa3 && op.GetByte(0) == 0x3f)))
+            {
+                // callk берёт argc отдельным словом под аргументами. Без push1
+                // Clone читает мусор и DOS показывает Oops.
+                if (RepairCloneArgc(scr) || scr.Get<CodeSection>().Any(c => (c.Size & 1) != 0))
+                    Changed(res);
+                return;
+            }
+
+            var locals = scr.Get<LocalVariablesSection>().First();
+            if (locals.Count != 63)
+                throw new Exception($"PatchScr777: locals {locals.Count}");
+            locals.Add(0);
+
+            var blood = scr.Get<ClassSection>().First(c => c.Name == "Blood").Properties[0];
+            var title = scr.Get<ClassSection>().First(c => c.Name == "Title").Properties[0];
+
+            var bloodInit = Require(scr, 0x91, 0x4a, 0x0a);
+            EmitClone(bloodInit, scr, blood, 0x3e, 3, init: true);
+
+            var titleBranch = Require(scr, 0x444, 0x30, null);
+            EmitClone(titleBranch, scr, title, 0x3f, 2, init: false);
+
+            var titlePush = Require(scr, 0x44d, 0x36, null);
+            var extra = titlePush.InjectNext(0x39, (byte)0x61); // pushi add
+            extra = extra.InjectNext(0x78);                     // push1
+            extra.InjectNext(0x8b, (byte)0x3f);                 // lsl TitleR
+
+            var titleSend = Require(scr, 0x458, 0x4a, 0x10);
+            titleSend.SetByte(0, 0x16);
+
+            var bloodCel = Require(scr, 0x4a3, 0x4a, 0x06);
+            var cel = bloodCel.InjectNext(0x39, (byte)0x07); // pushi cel
+            cel = cel.InjectNext(0x78);                      // push1
+            cel = cel.InjectNext(0x8b, (byte)0x3d);          // lsl local61
+            cel = cel.InjectNext(0x83, (byte)0x3e);          // lal BloodR
+            cel.InjectNext(0x4a, (byte)0x06);                // send 6
+
+            var bloodLast = Require(scr, 0x4da, 0x4a, 0x0a);
+            var last = bloodLast.InjectNext(0x39, (byte)0x07); // pushi cel
+            last = last.InjectNext(0x78);                      // push1
+            last = last.InjectNext(0x39, (byte)9);             // pushi 9
+            last = last.InjectNext(0x38, (ushort)0x00c6);      // pushi stopUpd
+            last = last.InjectNext(0x76);                      // push0
+            last = last.InjectNext(0x83, (byte)0x3e);          // lal BloodR
+            last.InjectNext(0x4a, (byte)0x0a);                 // send 10
 
             Changed(res);
         }
+
+        private static Code Require(Script scr, ushort addr, byte type, byte? arg)
+        {
+            var op = scr.GetOperator(addr) ?? throw new Exception($"PatchScr777: нет оператора {addr:x4}");
+            if (op.Type != type)
+                throw new Exception($"PatchScr777: {addr:x4} это {op.Type:x2}, ждали {type:x2}");
+            if (arg != null && op.GetByte(0) != arg.Value)
+                throw new Exception($"PatchScr777: {addr:x4} аргумент {op.GetByte(0):x2}, ждали {arg:x2}");
+            return op;
+        }
+
+        private void EmitClone(Code after, Script scr, PropertyElement species, byte local, byte loop, bool init)
+        {
+            after = after.InjectNext(0x78);                         // push1 — argc для callk
+            after = after.InjectNext(0x72, Lofsa(scr, species));
+            after = after.InjectNext(0x36);                         // push
+            after = after.InjectNext(0x43, (byte)4, (byte)2);       // callk Clone, 2
+            after = after.InjectNext(0xa3, local);                  // sal local
+            after = after.InjectNext(0x39, (byte)0x06);             // pushi loop
+            after = after.InjectNext(0x78);                         // push1
+            after = after.InjectNext(0x39, loop);
+            if (init)
+            {
+                after = after.InjectNext(0x39, (byte)0x57);         // pushi init
+                after = after.InjectNext(0x76);                     // push0
+            }
+            after = after.InjectNext(0x83, local);                  // lal local
+            after.InjectNext(0x4a, (byte)(init ? 0x0a : 0x06));
+        }
+
+        private static bool RepairCloneArgc(Script scr)
+        {
+            var sites = new System.Collections.Generic.List<Code>();
+            foreach (var code in scr.Get<CodeSection>())
+            {
+                foreach (var op in code.Operators)
+                {
+                    if (op.Type != 0x43 || op.GetByte(0) != 4)
+                        continue;
+                    var push = op.Prev;
+                    var lofsa = push?.Prev;
+                    if (push?.Type != 0x36 || lofsa?.Type != 0x72)
+                        throw new Exception("PatchScr777: Clone без lofsa/push");
+                    if (lofsa.Prev?.Type == 0x78)
+                        continue;
+                    sites.Add(lofsa);
+                }
+            }
+
+            foreach (var lofsa in sites)
+                lofsa.Prev.InjectNext(0x78);
+            return sites.Count > 0;
+        }
+
+        private RelativeWordRef Lofsa(Script scr, PropertyElement prop)
+        {
+            var rel = new RelativeWordRef(scr, _lofsaAddr, false, 0) { Reference = prop };
+            _lofsaAddr += 2;
+            return rel;
+        }
+
+        private void PatchView184()
+        {
+            var res = _translate.GetResource<ResView>(184);
+            var view = res.GetView();
+            if (view.Loops.All(l => l.Cells.All(c => c.Width <= 255)))
+                return;
+            if (view.Loops.Count != 2 || view.Loops[0].Cells.Count != 1 || view.Loops[1].Cells.Count != 10)
+                throw new Exception("view.184: неожиданное число циклов или кадров");
+
+            view.Loops.Add(SplitLoop(view.Loops[0]));
+            view.Loops.Add(SplitLoop(view.Loops[1]));
+            res.SetView(view);
+            Changed(res);
+        }
+
+        private static Loop SplitLoop(Loop loop)
+        {
+            var right = new Loop();
+            foreach (var cel in loop.Cells)
+            {
+                if (cel.Width <= 255)
+                {
+                    right.Cells.Add(TransparentCel(cel));
+                    continue;
+                }
+
+                int width = cel.Width;
+                int leftW = width / 2;
+                int rightW = width - leftW;
+                int dx = (sbyte)(byte)cel.X;
+                int leftEdge = dx - (width >> 1);
+                int dxLeft = leftEdge + (leftW >> 1);
+                int dxRight = leftEdge + leftW + (rightW >> 1);
+                if (leftW > 255 || rightW > 255 || dxLeft is < -128 or > 127 || dxRight is < -128 or > 127)
+                    throw new Exception($"view.184: кадр {width}x{cel.Height} не режется");
+                if (cel.Pixels.Length != width * cel.Height)
+                    throw new Exception("view.184: длина пикселей не сходится с размером");
+
+                var rightCel = new Cell(cel.Package, cel.Palette)
+                {
+                    Width = (ushort)rightW,
+                    Height = cel.Height,
+                    X = (short)dxRight,
+                    Y = cel.Y,
+                    TransparentColor = cel.TransparentColor,
+                    Pixels = Cut(cel, leftW, rightW)
+                };
+                cel.Pixels = Cut(cel, 0, leftW);
+                cel.Width = (ushort)leftW;
+                cel.X = (short)dxLeft;
+                right.Cells.Add(rightCel);
+            }
+            return right;
+        }
+
+        private static byte[] Cut(Cell cel, int x0, int width)
+        {
+            var pixels = new byte[width * cel.Height];
+            for (int y = 0; y < cel.Height; y++)
+                Array.Copy(cel.Pixels, y * cel.Width + x0, pixels, y * width, width);
+            return pixels;
+        }
+
+        private static Cell TransparentCel(Cell src) => new(src.Package, src.Palette)
+        {
+            Width = 1,
+            Height = 1,
+            X = 0,
+            Y = src.Y,
+            TransparentColor = src.TransparentColor,
+            Pixels = new byte[] { src.TransparentColor }
+        };
 
         private void CBSkipButtonReplace(ushort scriptNum, char sym = 's')
         {
