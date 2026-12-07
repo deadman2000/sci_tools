@@ -13,6 +13,7 @@ namespace SCI_Lib.Resources.Scripts.Builders
         readonly StringBuilder sb = new();
         private Dictionary<ushort, string> _words;
         private HashSet<ushort> _methods = new();
+        private Dictionary<ushort, int> _ends = new();
 
         public string Decompile(Script script)
         {
@@ -29,6 +30,9 @@ namespace SCI_Lib.Resources.Scripts.Builders
                 .Select(f => f.TargetOffset)
                 .Distinct();
             foreach (var m in methods) _methods.Add(m);
+            // Точки входа ограничивают тело. lofsa и другие ссылки не являются переходами
+            // и не должны протягивать процедуру через следующие методы.
+            _ends = ProcedureEnds(script);
 
             foreach (var s in script.Get<StringSection>()) WriteStrings(s);
             foreach (var s in script.Get<SaidSection>()) WriteSaid(s);
@@ -91,7 +95,7 @@ namespace SCI_Lib.Resources.Scripts.Builders
             foreach (var address in starts.Where(address => !_methods.Contains(address)))
             {
                 sb.AppendLine($"(procedure (localproc_{address:x4})");
-                WriteCode(script.GetOperator(address), ends[address], false);
+                WriteCode(script.GetOperator(address), ends[address]);
                 sb.AppendLine(")").AppendLine();
             }
 
@@ -114,7 +118,7 @@ namespace SCI_Lib.Resources.Scripts.Builders
                 {
                     sb.AppendLine($"    (method ({method.Name ?? $"selector_{method.Selector:x4}"}) // method_{method.Address:x4}");
                     if (ends.TryGetValue(method.Address, out var end))
-                        WriteCode(script.GetOperator(method.Address), end, false);
+                        WriteCode(script.GetOperator(method.Address), end);
                     sb.AppendLine("    )").AppendLine();
                 }
                 sb.AppendLine(")").AppendLine();
@@ -123,24 +127,48 @@ namespace SCI_Lib.Resources.Scripts.Builders
             return sb.ToString().TrimEnd();
         }
 
+        private Dictionary<ushort, int> ProcedureEnds(Script script)
+        {
+            var entries = new SortedSet<ushort>(_methods);
+            foreach (var section in script.Get<CodeSection>())
+            {
+                if (section.Operators.Count == 0) continue;
+                entries.Add(section.Operators[0].Address);
+                foreach (var code in section.Operators)
+                {
+                    if (code.Name == "call")
+                        foreach (var reference in code.Arguments.OfType<BaseRef>())
+                            entries.Add(reference.TargetOffset);
+                }
+            }
+
+            foreach (var export in script.Get<ExportSection>().SelectMany(section => section.Exports))
+                if (export?.Reference is Code)
+                    entries.Add(export.TargetOffset);
+
+            var starts = entries.Where(address => script.GetOperator(address) != null).ToArray();
+            var ends = new Dictionary<ushort, int>();
+            for (int i = 0; i < starts.Length; i++)
+                ends[starts[i]] = i + 1 < starts.Length ? starts[i + 1] : int.MaxValue;
+            return ends;
+        }
+
         private void WriteProc(CodeSection cs)
         {
-            if (_methods.Contains((ushort)cs.Address)) return;
-
-            var code = cs.Operators.FirstOrDefault();
-
-            while (code != null && code.Type != 0)
+            foreach (var code in cs.Operators)
             {
+                if (!_ends.TryGetValue(code.Address, out var end)) continue;
+                if (_methods.Contains(code.Address)) continue;
+
                 sb.AppendFormat("(procedure (localproc_{0:x4})", code.Address).AppendLine();
-                code = WriteCode(code);
+                WriteCode(code, end);
                 sb.AppendLine(")");
                 sb.AppendLine();
             }
         }
 
-        private Code WriteCode(Code code, int endAddress = int.MaxValue, bool stopAtReturn = true)
+        private void WriteCode(Code code, int endAddress)
         {
-            ushort lookTo = 0; // Адрес переходов
             while (code != null && code.Address < endAddress)
             {
                 if (code.XRefs.Any(r => r is not GlobalRef))
@@ -152,22 +180,13 @@ namespace SCI_Lib.Resources.Scripts.Builders
                 else
                     args = ArgsToString(code);
 
-                foreach (var arg in code.Arguments)
-                    if (arg is BaseRef r)
-                        lookTo = Math.Max(lookTo, r.TargetOffset);
-
                 sb.AppendLine($"  {code.Address:x4}:{code.Type:x2} {ArgsHexToString(code),-13} {code.Name,5} {args}");
-
-                if (stopAtReturn && code.IsReturn && code.Address >= lookTo)
-                    break;
 
                 if (code.IsJump)
                     sb.AppendLine();
 
                 code = code.Next;
             }
-
-            return code?.Next;
         }
 
         private void WriteStrings(StringSection section)
@@ -256,7 +275,8 @@ namespace SCI_Lib.Resources.Scripts.Builders
                 sb.AppendLine($"    (method ({pack.GetName(s.FuncNamesInd[i])}) // method_{addr:x4}");
 
                 var code = s.Script.GetOperator(addr);
-                WriteCode(code);
+                var end = _ends.TryGetValue(addr, out var value) ? value : int.MaxValue;
+                WriteCode(code, end);
 
                 sb.AppendLine("    )");
                 sb.AppendLine();

@@ -3,6 +3,7 @@ using SCI_Lib;
 using SCI_Lib.Resources;
 using SCI_Lib.Resources.Scripts;
 using SCI_Lib.Resources.Scripts.Builders;
+using SCI_Lib.Resources.Scripts.Sections;
 using SCI_Lib.Resources.Scripts1;
 using System;
 using System.IO;
@@ -70,6 +71,10 @@ namespace Tests
         private static ushort[] CodeAddresses(string listing, string pattern) =>
             Regex.Matches(listing, pattern, RegexOptions.Multiline)
                 .Select(match => Convert.ToUInt16(match.Groups[1].Value, 16)).Distinct().ToArray();
+
+        private static ushort[] CodeAddressesWithDuplicates(string listing, string pattern) =>
+            Regex.Matches(listing, pattern, RegexOptions.Multiline)
+                .Select(match => Convert.ToUInt16(match.Groups[1].Value, 16)).ToArray();
 
         [Test]
         public void Sci11CompanionKeepsEarlyReturnBranchesAndSeparatesLocalCalls()
@@ -186,6 +191,65 @@ namespace Tests
             Assert.That(hex, Does.Contain("Type:"));
             Assert.That(companionBuilder.Decompile(script), Is.EqualTo(companion));
             Assert.That(hexBuilder.Decompile(script), Is.EqualTo(hex));
+        }
+
+        [Test]
+        public void Sci0ListingsDoNotDuplicateCode()
+        {
+            CheckSci0Listings(Utils.LoadEQ());
+        }
+
+        [Test]
+        public void LauraBowScript230ProceduresAreBoundedByNextEntry()
+        {
+            const string directory = @"D:\Dos\GAMES\Laura_Bow";
+            if (!Directory.Exists(directory))
+                Assert.Ignore("Игра Laura Bow не найдена");
+
+            var script = (Script)SCIPackage.Load(directory).GetResource<ResScript>(230).GetScript();
+            var companion = new CompanionBuilder().Decompile(script);
+            AssertCodeListedOnce(script, companion);
+
+            var proc = Between(companion, "(procedure (localproc_000c)", "(procedure (localproc_0058)");
+            Assert.That(proc, Does.Contain("  000c:"));
+            Assert.That(proc, Does.Contain("  0057:"));
+            Assert.That(proc, Does.Not.Contain("  0058:"));
+            Assert.That(proc, Does.Not.Contain("  00a9:"));
+
+            var init = Between(companion, "(method (init)", "(method (doit)");
+            Assert.That(init, Does.Contain("  00a9:"));
+            Assert.That(init, Does.Not.Contain("  01a8:"));
+        }
+
+        private static void CheckSci0Listings(SCIPackage package)
+        {
+            var companionBuilder = new CompanionBuilder();
+            foreach (var resource in package.Scripts)
+            {
+                var script = resource.GetScript() as Script;
+                if (script == null) continue;
+                AssertCodeListedOnce(script, companionBuilder.Decompile(script), resource.ToString());
+            }
+        }
+
+        private static void AssertCodeListedOnce(Script script, string companion, string message = null)
+        {
+            var expected = script.Get<CodeSection>()
+                .SelectMany(section => section.Operators)
+                .Select(code => code.Address)
+                .ToArray();
+            var actual = CodeAddressesWithDuplicates(companion, @"^  ([0-9a-f]{4}):[0-9a-f]{2} ");
+            Assert.That(actual, Is.EquivalentTo(expected), message);
+            Assert.That(actual.Distinct().Count(), Is.EqualTo(actual.Length), message);
+        }
+
+        private static string Between(string listing, string start, string end)
+        {
+            var from = listing.IndexOf(start, StringComparison.Ordinal);
+            Assert.That(from, Is.GreaterThanOrEqualTo(0), start);
+            var to = listing.IndexOf(end, from + start.Length, StringComparison.Ordinal);
+            Assert.That(to, Is.GreaterThan(from), end);
+            return listing[from..to];
         }
     }
 }
