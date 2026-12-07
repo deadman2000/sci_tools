@@ -302,10 +302,15 @@ namespace SCI_Tools
             bool found = false;
             foreach (var codeSec in scr.Get<CodeSection>())
             {
-                var op = codeSec.Operators.Find(o => o.Name == "ldi" && o.GetByte(0) == srcKey);
+                var op = codeSec.Operators.Find(o => o.Name == "ldi" &&
+                    (o.Arguments[0] is ByteArg b && b.Value == srcKey ||
+                     o.Arguments[0] is ShortArg s && s.Value == srcKey));
                 if (op != null)
                 {
-                    op.SetByte(0, 32);
+                    if (op.Arguments[0] is ShortArg)
+                        op.SetShort(0, 32);
+                    else
+                        op.SetByte(0, 32);
                     found = true;
                 }
             }
