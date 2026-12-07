@@ -13,7 +13,7 @@ namespace SCI_Lib.Resources.Scripts.Elements
 
         protected override void WriteData(ByteBuilder bb)
         {
-            bb.AddUShortBE(Offset);
+            bb.AddUShortLE(Offset);
         }
 
         public override string ToString() => $"{Offset:x04}";

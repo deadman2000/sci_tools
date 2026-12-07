@@ -62,18 +62,18 @@ namespace SCI_Lib.Resources.Scripts
 
             foreach (Section sec in Sections)
             {
-                bb.AddUShortBE((ushort)sec.Type);
+                bb.AddUShortLE((ushort)sec.Type);
                 int sizePos = bb.Position;
-                bb.AddShortBE(0);
+                bb.AddShortLE(0);
                 sec.Write(bb);
                 int endPos = bb.Position;
-                bb.SetUShortBE(sizePos, (ushort)(endPos - sizePos + 2));
+                bb.SetUShortLE(sizePos, (ushort)(endPos - sizePos + 2));
             }
 
             foreach (var el in AllElements)
                 el.WriteOffset(bb);
 
-            bb.AddShortBE(0);
+            bb.AddShortLE(0);
             return bb.GetArray();
         }
 

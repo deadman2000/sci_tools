@@ -47,10 +47,10 @@ namespace SCI_Lib.Resources
             {
                 bb.AddString("*" + s.Output, Package.GameEncoding);
                 bb.AddByte(0);
-                bb.AddUShortLE((ushort)s.SuffixClass);
+                bb.AddUShortBE((ushort)s.SuffixClass);
                 bb.AddString("*" + s.Pattern, Package.GameEncoding);
                 bb.AddByte(0);
-                bb.AddUShortLE((ushort)s.InputClass);
+                bb.AddUShortBE((ushort)s.InputClass);
             }
             bb.AddBytes(END);
 

@@ -31,10 +31,10 @@ namespace SCI_Lib.Resources.Scripts.Sections
         {
             foreach (var syn in Synonyms)
             {
-                bb.AddUShortBE(syn.WordA);
-                bb.AddUShortBE(syn.WordB);
+                bb.AddUShortLE(syn.WordA);
+                bb.AddUShortLE(syn.WordB);
             }
-            bb.AddUShortBE(0xffff);
+            bb.AddUShortLE(0xffff);
         }
     }
 

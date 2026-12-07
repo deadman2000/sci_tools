@@ -108,22 +108,22 @@ namespace SCI_Lib.Resources.Scripts1
 
         protected override void WriteData(ByteBuilder bb) // Heap
         {
-            bb.AddUShortBE(0x1234); // magic
-            bb.AddUShortBE((ushort)Properties.Length);
-            bb.AddUShortBE(_propOffset); // Properties addr in script
-            bb.AddUShortBE(_methodsOffset); // Method addr in script
-            bb.AddShortBE(0); // always zero
+            bb.AddUShortLE(0x1234); // magic
+            bb.AddUShortLE((ushort)Properties.Length);
+            bb.AddUShortLE(_propOffset); // Properties addr in script
+            bb.AddUShortLE(_methodsOffset); // Method addr in script
+            bb.AddShortLE(0); // always zero
 
             for (int i = 5; i < Properties.Length; i++)
             {
                 var prop = Properties[i];
                 if (prop.StringValue != null)
                 {
-                    bb.AddUShortBE(prop.StringValue.Address);
+                    bb.AddUShortLE(prop.StringValue.Address);
                 }
                 else
                 {
-                    bb.AddUShortBE(prop.Value);
+                    bb.AddUShortLE(prop.Value);
                 }
             }
         }
@@ -135,16 +135,16 @@ namespace SCI_Lib.Resources.Scripts1
             {
                 foreach (var p in Properties)
                 {
-                    bb.AddUShortBE(p.Selector);
+                    bb.AddUShortLE(p.Selector);
                 }
             }
 
             _methodsOffset = (ushort)bb.Position;
-            bb.AddUShortBE((ushort)Methods.Length);
+            bb.AddUShortLE((ushort)Methods.Length);
             foreach (var m in Methods)
             {
-                bb.AddUShortBE(m.Selector);
-                bb.AddUShortBE(0); // m.Offset
+                bb.AddUShortLE(m.Selector);
+                bb.AddUShortLE(0); // m.Offset
             }
         }
 

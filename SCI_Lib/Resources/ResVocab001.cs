@@ -93,7 +93,7 @@ namespace SCI_Lib.Resources
 
                 currentWord[word.Text.Length] = 0;
 
-                bb.AddThreeBytesLE(word.Id);
+                bb.AddThreeBytesBE(word.Id);
             }
 
             return bb.GetArray();

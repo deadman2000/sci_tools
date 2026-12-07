@@ -85,8 +85,8 @@ namespace SCI_Lib.Resources
 
         private void SaveV2(List<MessageRecord> messages, ByteBuilder bb)
         {
-            bb.AddIntBE(header);
-            bb.AddUShortBE((ushort)messages.Count);
+            bb.AddIntLE(header);
+            bb.AddUShortLE((ushort)messages.Count);
 
             foreach (var mes in messages)
                 mes.WriteHeader(bb);
@@ -108,10 +108,10 @@ namespace SCI_Lib.Resources
 
         private void SaveV3(List<MessageRecord> messages, ByteBuilder bb)
         {
-            bb.AddIntBE(header);
+            bb.AddIntLE(header);
             int endOffset = bb.Position;
-            bb.AddShortBE(0);
-            bb.AddUShortBE((ushort)messages.Count);
+            bb.AddShortLE(0);
+            bb.AddUShortLE((ushort)messages.Count);
 
             foreach (var mes in messages)
                 mes.WriteHeader(bb);
@@ -119,7 +119,7 @@ namespace SCI_Lib.Resources
             foreach (var mes in messages)
                 mes.WriteText(bb, GameEncoding);
 
-            bb.SetUShortBE(endOffset, (ushort)(bb.Position - endOffset));
+            bb.SetUShortLE(endOffset, (ushort)(bb.Position - endOffset));
         }
 
         private static List<MessageRecord> ReadV4(MemoryStream stream)
@@ -136,11 +136,11 @@ namespace SCI_Lib.Resources
 
         private void SaveV4(List<MessageRecord> messages, ByteBuilder bb)
         {
-            bb.AddIntBE(header);
+            bb.AddIntLE(header);
             int endOffset = bb.Position;
-            bb.AddShortBE(0);
-            bb.AddUShortBE((ushort)messages.Count);
-            bb.AddUShortBE((ushort)messages.Count);
+            bb.AddShortLE(0);
+            bb.AddUShortLE((ushort)messages.Count);
+            bb.AddUShortLE((ushort)messages.Count);
 
             foreach (var mes in messages)
                 mes.WriteHeader(bb);
@@ -148,7 +148,7 @@ namespace SCI_Lib.Resources
             foreach (var mes in messages)
                 mes.WriteText(bb, GameEncoding);
 
-            bb.SetUShortBE(endOffset, (ushort)(bb.Position - endOffset));
+            bb.SetUShortLE(endOffset, (ushort)(bb.Position - endOffset));
         }
     }
 }

@@ -25,7 +25,7 @@ namespace SCI_Lib.Resources.Scripts.Elements
 
         protected override void WriteData(ByteBuilder bb)
         {
-            bb.AddUShortBE(0);
+            bb.AddUShortLE(0);
         }
 
         public override void WriteOffset(ByteBuilder bb)
@@ -33,7 +33,7 @@ namespace SCI_Lib.Resources.Scripts.Elements
             if (Reference != null)
                 Value = Reference.Address;
 
-            bb.SetUShortBE(Address, Value);
+            bb.SetUShortLE(Address, Value);
         }
 
         public override string ToString() => $"{Name} = ${Value:x}";

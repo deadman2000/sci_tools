@@ -75,36 +75,36 @@ namespace SCI_Lib.Resources.View
             if (Loops.Count > 255) throw new Exception("Too many loops");
             bb.AddByte((byte)Loops.Count);
             bb.AddByte(0x80);
-            bb.AddUShortBE(_mask);
-            bb.AddUShortBE(_unknown2);
+            bb.AddUShortLE(_mask);
+            bb.AddUShortLE(_unknown2);
 
             var palAddr = bb.Position;
-            bb.AddUShortBE(0);
+            bb.AddUShortLE(0);
 
             for (int i = 0; i < Loops.Count; i++)
-                bb.AddUShortBE(0);
+                bb.AddUShortLE(0);
 
             for (int i = 0; i < Loops.Count; i++)
             {
                 var loop = Loops[i];
-                bb.SetUShortBE(palAddr + 2 + i * 2, (ushort)bb.Position);
+                bb.SetUShortLE(palAddr + 2 + i * 2, (ushort)bb.Position);
 
-                bb.AddUShortBE((ushort)loop.Cells.Count);
-                bb.AddUShortBE(0);
+                bb.AddUShortLE((ushort)loop.Cells.Count);
+                bb.AddUShortLE(0);
 
                 var cellAddr = bb.Position;
                 for (int j = 0; j < loop.Cells.Count; j++)
-                    bb.AddUShortBE(0);
+                    bb.AddUShortLE(0);
 
                 for (int j = 0; j < loop.Cells.Count; j++)
                 {
                     var cell = loop.Cells[j];
-                    bb.SetUShortBE(cellAddr + j * 2, (ushort)bb.Position);
+                    bb.SetUShortLE(cellAddr + j * 2, (ushort)bb.Position);
                     cell.WriteEVGA(bb, true);
                 }
             }
 
-            bb.SetUShortBE(palAddr, (ushort)bb.Position);
+            bb.SetUShortLE(palAddr, (ushort)bb.Position);
             Palette.Write(bb);
 
             return bb.GetArray();
@@ -182,20 +182,20 @@ namespace SCI_Lib.Resources.View
         public byte[] GetBytesVGA11()
         {
             ByteBuilder bb = new();
-            bb.AddShortBE(0x10); // header size
+            bb.AddShortLE(0x10); // header size
 
             if (Loops.Count > 255) throw new Exception("Too many loops");
             bb.AddByte((byte)Loops.Count);
             bb.AddByte(_scaleFlags);
             bb.AddByte(_unknown1);
             bb.AddByte(_scaleRes);
-            bb.AddUShortBE((ushort)Loops.Sum(l => l.Cells.Count));
+            bb.AddUShortLE((ushort)Loops.Sum(l => l.Cells.Count));
             var palRef = bb.Position;
-            bb.AddIntBE(0); // Palette offset
+            bb.AddIntLE(0); // Palette offset
             bb.AddByte(0x10); // Loop header size
             bb.AddByte(0x24); // Cell header size
-            bb.AddUShortBE(_nativeResolution);
-            bb.AddShortBE(0); // Unknown
+            bb.AddUShortLE(_nativeResolution);
+            bb.AddShortLE(0); // Unknown
 
             // Write loop headers
             int[] cellsRef = new int[Loops.Count];
@@ -216,11 +216,11 @@ namespace SCI_Lib.Resources.View
 
                 // Constants
                 bb.AddByte(0xff);
-                bb.AddIntBE(0x3ffffff);
-                bb.AddIntBE(0);
+                bb.AddIntLE(0x3ffffff);
+                bb.AddIntLE(0);
 
                 cellsRef[i] = bb.Position;
-                bb.AddIntBE(0); // Cell offset
+                bb.AddIntLE(0); // Cell offset
             }
 
             // Write cells
@@ -237,21 +237,21 @@ namespace SCI_Lib.Resources.View
                     var cell = loop.Cells[j];
 
                     // Setup first cell offset
-                    if (j == 0) bb.SetIntBE(cellsRef[i], bb.Position);
+                    if (j == 0) bb.SetIntLE(cellsRef[i], bb.Position);
 
-                    bb.AddUShortBE(cell.Width);
-                    bb.AddUShortBE(cell.Height);
-                    bb.AddShortBE(cell.X);
-                    bb.AddShortBE(cell.Y);
+                    bb.AddUShortLE(cell.Width);
+                    bb.AddUShortLE(cell.Height);
+                    bb.AddShortLE(cell.X);
+                    bb.AddShortLE(cell.Y);
                     bb.AddByte(cell.TransparentColor);
                     bb.AddByte((byte)(cell.NoRLE ? 0 : 0x0a));
-                    bb.AddShortBE(0);
+                    bb.AddShortLE(0);
 
                     if (cell.NoRLE)
                     {
-                        bb.AddIntBE(cell.Pixels.Length); // Total size
-                        bb.AddIntBE(0); // RLE size
-                        bb.AddIntBE(cell.PaletteOffset);
+                        bb.AddIntLE(cell.Pixels.Length); // Total size
+                        bb.AddIntLE(0); // RLE size
+                        bb.AddIntLE(cell.PaletteOffset);
 
                         rleOffsets.Add(rle.Count);
                         rle.AddRange(cell.Pixels);
@@ -259,9 +259,9 @@ namespace SCI_Lib.Resources.View
                         literals.AddRange(Array.Empty<byte>());
 
                         cellsOffsets.Add(bb.Position);
-                        bb.AddIntBE(0); // RLE offset
-                        bb.AddIntBE(0); // Literals offset
-                        bb.AddIntBE(0); // Per row offset
+                        bb.AddIntLE(0); // RLE offset
+                        bb.AddIntLE(0); // Literals offset
+                        bb.AddIntLE(0); // Per row offset
                     }
                     else
                     {
@@ -277,14 +277,14 @@ namespace SCI_Lib.Resources.View
                         literalsOffsets.Add(literals.Count);
                         literals.AddRange(litData);
 
-                        bb.AddIntBE(rleData.Length + litData.Length); // Total size
-                        bb.AddIntBE(rleData.Length); // RLE size
-                        bb.AddIntBE(cell.PaletteOffset);
+                        bb.AddIntLE(rleData.Length + litData.Length); // Total size
+                        bb.AddIntLE(rleData.Length); // RLE size
+                        bb.AddIntLE(cell.PaletteOffset);
 
                         cellsOffsets.Add(bb.Position);
-                        bb.AddIntBE(0); // RLE offset
-                        bb.AddIntBE(0); // Literals offset
-                        bb.AddIntBE(0); // Per row offset
+                        bb.AddIntLE(0); // RLE offset
+                        bb.AddIntLE(0); // Literals offset
+                        bb.AddIntLE(0); // Per row offset
                     }
                 }
             }
@@ -292,7 +292,7 @@ namespace SCI_Lib.Resources.View
             // Write palette
             if (Palette != null)
             {
-                bb.SetIntBE(palRef, bb.Position);
+                bb.SetIntLE(palRef, bb.Position);
                 Palette.Write(bb);
             }
 
@@ -300,7 +300,7 @@ namespace SCI_Lib.Resources.View
             for (int i = 0; i < cellsOffsets.Count; i++)
             {
                 int offset = cellsOffsets[i];
-                bb.SetIntBE(offset, bb.Position + rleOffsets[i]); // RLE offset
+                bb.SetIntLE(offset, bb.Position + rleOffsets[i]); // RLE offset
             }
             bb.AddBytes(rle);
 
@@ -309,7 +309,7 @@ namespace SCI_Lib.Resources.View
                 var lo = literalsOffsets[i];
                 if (lo == -1) continue;
                 int offset = cellsOffsets[i] + 4;
-                bb.SetIntBE(offset, bb.Position + lo); // Literal offset
+                bb.SetIntLE(offset, bb.Position + lo); // Literal offset
             }
             bb.AddBytes(literals);
 
@@ -376,35 +376,35 @@ namespace SCI_Lib.Resources.View
                 flags |= 0x80;
             bb.AddByte(flags);
 
-            bb.AddUShortBE(0); // mirror bits
-            bb.AddUShortBE(0); // unknown
+            bb.AddUShortLE(0); // mirror bits
+            bb.AddUShortLE(0); // unknown
             var palRef = bb.Position;
-            bb.AddUShortBE(0); // Palette offset
+            bb.AddUShortLE(0); // Palette offset
             for (int i = 0; i < Loops.Count; i++)
-                bb.AddUShortBE(0); // Loop offsets
+                bb.AddUShortLE(0); // Loop offsets
 
             if (Palette != Palette.EGA)
             {
-                bb.SetUShortBE(palRef, (ushort)bb.Position);
+                bb.SetUShortLE(palRef, (ushort)bb.Position);
                 Palette.Write(bb);
             }
 
             for (int i = 0; i < Loops.Count; i++)
             {
                 var loop = Loops[i];
-                bb.SetUShortBE(palRef + 2 + i * 2, (ushort)bb.Position);
+                bb.SetUShortLE(palRef + 2 + i * 2, (ushort)bb.Position);
 
-                bb.AddUShortBE((ushort)loop.Cells.Count);
-                bb.AddUShortBE(0); // Unknown
+                bb.AddUShortLE((ushort)loop.Cells.Count);
+                bb.AddUShortLE(0); // Unknown
 
                 var cellRef = bb.Position;
                 for (int j = 0; j < loop.Cells.Count; j++)
-                    bb.AddUShortBE(0); // Cell offsets
+                    bb.AddUShortLE(0); // Cell offsets
 
                 for (int j = 0; j < loop.Cells.Count; j++)
                 {
                     var cell = loop.Cells[j];
-                    bb.SetUShortBE(cellRef + j * 2, (ushort)bb.Position);
+                    bb.SetUShortLE(cellRef + j * 2, (ushort)bb.Position);
 
                     cell.WriteEVGA(bb, false);
                 }

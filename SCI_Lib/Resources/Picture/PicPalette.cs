@@ -38,7 +38,7 @@ namespace SCI_Lib.Resources.Picture
         protected override void WriteExt(ByteBuilder bb)
         {
             bb.AddBytes(mapping);
-            bb.AddIntBE(ts);
+            bb.AddIntLE(ts);
 
             foreach (var c in Colors)
             {

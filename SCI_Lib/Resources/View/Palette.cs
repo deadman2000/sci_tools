@@ -146,18 +146,18 @@ namespace SCI_Lib.Resources.View
         {
             bb.AddByte(0xe); // Marker
             bb.Zeros(9);
-            bb.AddShortBE(1);
+            bb.AddShortLE(1);
             bb.AddByte(0);
             int offsetEndRef = bb.Position;
-            bb.AddShortBE(0); // Offset end
-            bb.AddIntBE(0x393939); // Global marker
+            bb.AddShortLE(0); // Offset end
+            bb.AddIntLE(0x393939); // Global marker
             bb.Zeros(6);
             bb.AddByte(ColStart);
             bb.Zeros(3);
-            bb.AddUShortBE((ushort)Colors.Length);
+            bb.AddUShortLE((ushort)Colors.Length);
             bb.AddByte(0);
             bb.AddByte(Format);
-            bb.AddIntBE(0);
+            bb.AddIntLE(0);
 
             for (int i = 0; i < Colors.Length; i++)
             {
@@ -187,7 +187,7 @@ namespace SCI_Lib.Resources.View
                 }
             }
 
-            bb.SetUShortBE(offsetEndRef, (ushort)(bb.Position - offsetEndRef)); // Setup offset end
+            bb.SetUShortLE(offsetEndRef, (ushort)(bb.Position - offsetEndRef)); // Setup offset end
         }
 
         public byte GetColorIndex(Color color)

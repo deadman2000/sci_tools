@@ -20,6 +20,14 @@ namespace SCI_Lib.Resources.Scripts.Sections
 
         public int Count => Vars.Length;
 
+        public void Add(ushort value)
+        {
+            var next = new object[Vars.Length + 1];
+            Array.Copy(Vars, next, Vars.Length);
+            next[^1] = value;
+            Vars = next;
+        }
+
         public ushort this[int index] => Vars[index] switch
         {
             ushort us => us,
@@ -49,7 +57,7 @@ namespace SCI_Lib.Resources.Scripts.Sections
                 switch (v)
                 {
                     case ushort s:
-                        bb.AddUShortBE(s);
+                        bb.AddUShortLE(s);
                         break;
                     case BaseRef r:
                         r.Write(bb);

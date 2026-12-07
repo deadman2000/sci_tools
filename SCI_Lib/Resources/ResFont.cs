@@ -86,12 +86,12 @@ namespace SCI_Lib.Resources
             ushort cnt = (ushort)(_font.Frames.Count & 0xFFFF);
 
             ByteBuilder bb = new ByteBuilder();
-            bb.AddShortBE(0);
-            bb.AddUShortBE(cnt);
-            bb.AddUShortBE(_font.FontHeight);
+            bb.AddShortLE(0);
+            bb.AddUShortLE(cnt);
+            bb.AddUShortLE(_font.FontHeight);
 
             for (int i = 0; i < cnt; i++)
-                bb.AddShortBE(0);
+                bb.AddShortLE(0);
 
             byte bit;
             byte bitMask;
@@ -103,7 +103,7 @@ namespace SCI_Lib.Resources
                 byte h = (byte)frm.Height;
                 ushort offset = (ushort)bb.Position;
 
-                bb.SetUShortBE(6 + i * 2, offset);
+                bb.SetUShortLE(6 + i * 2, offset);
 
                 bb.AddByte(w);
                 bb.AddByte(h);

@@ -41,16 +41,16 @@ namespace SCI_Lib.Resources.Scripts.Sections
 
         public override void Write(ByteBuilder bb)
         {
-            bb.AddUShortBE((ushort)Exports.Length);
+            bb.AddUShortLE((ushort)Exports.Length);
             foreach (GlobalRef exp in Exports)
             {
                 if (exp != null)
                     exp.Write(bb);
                 else
-                    bb.AddShortBE(0);
+                    bb.AddShortLE(0);
 
                 if (_isExportWide)
-                    bb.AddShortBE(0);
+                    bb.AddShortLE(0);
             }
         }
     }

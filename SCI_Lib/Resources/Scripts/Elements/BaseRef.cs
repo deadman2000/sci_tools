@@ -134,7 +134,7 @@ namespace SCI_Lib.Resources.Scripts.Elements
         protected override void WriteData(ByteBuilder bb)
         {
             IsWrited = true;
-            bb.AddShortBE(0);
+            bb.AddShortLE(0);
         }
 
         public override void WriteOffset(ByteBuilder bb)
@@ -146,7 +146,7 @@ namespace SCI_Lib.Resources.Scripts.Elements
 
             Value = (short)(TargetOffset - Address - Shift);
 
-            bb.SetShortBE(Address, Value);
+            bb.SetShortLE(Address, Value);
         }
 
         public override string ToHex() => $"{Value:x04}";
@@ -163,7 +163,7 @@ namespace SCI_Lib.Resources.Scripts.Elements
         protected override void WriteData(ByteBuilder bb)
         {
             IsWrited = true;
-            bb.AddShortBE(0);
+            bb.AddShortLE(0);
         }
 
         public override void WriteOffset(ByteBuilder bb)
@@ -173,7 +173,7 @@ namespace SCI_Lib.Resources.Scripts.Elements
             if (Reference != null)
                 TargetOffset = Reference.Address;
 
-            bb.SetUShortBE(Address, TargetOffset);
+            bb.SetUShortLE(Address, TargetOffset);
         }
 
         public override string ToHex() => $"{TargetOffset:x04}";

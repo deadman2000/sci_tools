@@ -22,7 +22,7 @@ namespace SCI_Lib.Resources.Scripts.Elements
                 if (data.IsOperator)
                     bb.AddByte((byte)data.Data);
                 else
-                    bb.AddUShortLE(data.Data);
+                    bb.AddUShortBE(data.Data);
             }
             bb.AddByte(0xff);
         }

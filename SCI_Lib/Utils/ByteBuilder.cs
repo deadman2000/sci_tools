@@ -30,31 +30,31 @@ namespace SCI_Lib.Utils
             _bytes.Add((byte)c);
         }
 
-        public void AddUShortLE(ushort val)
-        {
-            _bytes.Add((byte)(val >> 8));
-            _bytes.Add((byte)(val & 0xFF));
-        }
-
         public void AddUShortBE(ushort val)
         {
-            _bytes.Add((byte)(val & 0xFF));
             _bytes.Add((byte)(val >> 8));
+            _bytes.Add((byte)(val & 0xFF));
         }
 
-        public void AddShortLE(short val)
+        public void AddUShortLE(ushort val)
         {
-            _bytes.Add((byte)(val >> 8));
             _bytes.Add((byte)(val & 0xFF));
+            _bytes.Add((byte)(val >> 8));
         }
 
         public void AddShortBE(short val)
         {
+            _bytes.Add((byte)(val >> 8));
+            _bytes.Add((byte)(val & 0xFF));
+        }
+
+        public void AddShortLE(short val)
+        {
             _bytes.Add((byte)(val & 0xFF));
             _bytes.Add((byte)(val >> 8));
         }
 
-        public void AddIntBE(int val)
+        public void AddIntLE(int val)
         {
             _bytes.Add((byte)(val & 0xFF));
             _bytes.Add((byte)(val >> 8));
@@ -62,22 +62,22 @@ namespace SCI_Lib.Utils
             _bytes.Add((byte)(val >> 24));
         }
 
-        public void AddIntBE(uint val)
+        public void AddIntLE(uint val)
         {
             _bytes.Add((byte)(val & 0xFF));
             _bytes.Add((byte)(val >> 8));
             _bytes.Add((byte)(val >> 16));
             _bytes.Add((byte)(val >> 24));
-        }
-
-        public void AddThreeBytesBE(int val)
-        {
-            _bytes.Add((byte)(val & 0xFF));
-            _bytes.Add((byte)(val >> 8));
-            _bytes.Add((byte)(val >> 16));
         }
 
         public void AddThreeBytesLE(int val)
+        {
+            _bytes.Add((byte)(val & 0xFF));
+            _bytes.Add((byte)(val >> 8));
+            _bytes.Add((byte)(val >> 16));
+        }
+
+        public void AddThreeBytesBE(int val)
         {
             _bytes.Add((byte)(val >> 16));
             _bytes.Add((byte)(val >> 8));
@@ -94,19 +94,19 @@ namespace SCI_Lib.Utils
             _bytes[offset] = (byte)val;
         }
 
-        public void SetUShortBE(int offset, ushort val)
+        public void SetUShortLE(int offset, ushort val)
         {
             _bytes[offset] = (byte)(val & 0xFF);
             _bytes[offset + 1] = (byte)(val >> 8);
         }
 
-        public void SetShortBE(int offset, short val)
+        public void SetShortLE(int offset, short val)
         {
             _bytes[offset] = (byte)(val & 0xFF);
             _bytes[offset + 1] = (byte)(val >> 8);
         }
 
-        public void SetIntBE(int offset, int val)
+        public void SetIntLE(int offset, int val)
         {
             _bytes[offset] = (byte)(val & 0xFF);
             _bytes[offset + 1] = (byte)(val >> 8);

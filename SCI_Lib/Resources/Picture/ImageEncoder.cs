@@ -112,13 +112,11 @@ namespace SCI_Lib.Resources.Picture
 
         public static void WriteImageEGA(ByteBuilder rle, byte[] image, int width)
         {
-            /*var rows = image.Length / width;
+            // SCI0 завершает строку, когда сумма длин серий совпадает с шириной.
+            // Один поток на всё изображение переносит хвост строки на следующую.
+            var rows = image.Length / width;
             for (int y = 0; y < rows; y++)
-            {
                 WriteRowEGA(rle, image, y * width, width);
-            }*/
-
-            WriteRowEGA(rle, image, 0, image.Length);
         }
 
 

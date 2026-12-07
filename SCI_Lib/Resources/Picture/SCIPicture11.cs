@@ -78,7 +78,7 @@ namespace SCI_Lib.Resources.Picture
 
             _header.Write(bb);
             for (int i = 0; i < _header.PriBandCount; i++)
-                bb.AddUShortBE(_priBars[i]);
+                bb.AddUShortLE(_priBars[i]);
 
             if (_cell != null)
             {

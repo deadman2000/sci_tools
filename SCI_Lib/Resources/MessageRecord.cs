@@ -43,7 +43,7 @@ namespace SCI_Lib.Resources
             bb.AddBytes(bytes);
             bb.AddByte(0);
 
-            bb.SetUShortBE(OffsetPos, textOffset);
+            bb.SetUShortLE(OffsetPos, textOffset);
         }
     }
 
@@ -61,7 +61,7 @@ namespace SCI_Lib.Resources
             bb.AddByte(Noun);
             bb.AddByte(Verb);
             OffsetPos = bb.Position;
-            bb.AddShortBE(0); // Text offset
+            bb.AddShortLE(0); // Text offset
         }
     }
 
@@ -90,8 +90,8 @@ namespace SCI_Lib.Resources
             bb.AddByte(Seq);
             bb.AddByte(Talker);
             OffsetPos = bb.Position;
-            bb.AddShortBE(0); // Text offset
-            bb.AddThreeBytesBE(Unknown);
+            bb.AddShortLE(0); // Text offset
+            bb.AddThreeBytesLE(Unknown);
         }
     }
 
@@ -139,7 +139,7 @@ namespace SCI_Lib.Resources
             bb.AddByte(Seq);
             bb.AddByte(Talker);
             OffsetPos = bb.Position;
-            bb.AddShortBE(0); // Text offset
+            bb.AddShortLE(0); // Text offset
             bb.AddByte(NounOfRef);
             bb.AddByte(VerbOfRef);
             bb.AddByte(CondOfRef);

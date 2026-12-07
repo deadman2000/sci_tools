@@ -128,15 +128,15 @@ namespace SCI_Lib.Resources.Scripts1
 
             ByteBuilder bb = new();
 
-            bb.AddUShortBE(0); // heapOffset
-            bb.AddIntBE(_unknown);
-            bb.AddUShortBE((ushort)Exports.Length);
+            bb.AddUShortLE(0); // heapOffset
+            bb.AddIntLE(_unknown);
+            bb.AddUShortLE((ushort)Exports.Length);
             foreach (var exp in Exports)
             {
                 if (exp != null)
                     exp.Write(bb);
                 else
-                    bb.AddShortBE(0);
+                    bb.AddShortLE(0);
             }
 
             foreach (var obj in Objects)
@@ -152,8 +152,8 @@ namespace SCI_Lib.Resources.Scripts1
                 m.Write(bb);
             }*/
 
-            bb.SetUShortBE(0, (ushort)bb.Position);
-            bb.AddUShortBE((ushort)HeapPointers.Length);
+            bb.SetUShortLE(0, (ushort)bb.Position);
+            bb.AddUShortLE((ushort)HeapPointers.Length);
             foreach (var p in HeapPointers)
                 p.Write(bb);
 

@@ -14,7 +14,7 @@ namespace SCI_Lib.Resources.Scripts.Elements
             Value = value;
         }
 
-        protected override void WriteData(ByteBuilder bb) => bb.AddShortBE(Value);
+        protected override void WriteData(ByteBuilder bb) => bb.AddShortLE(Value);
 
         public override string ToString() => $"{Value:x04}";
     }

@@ -138,10 +138,10 @@ namespace SCI_Lib.Resources.Scripts.Sections
 
         public override void Write(ByteBuilder bb)
         {
-            bb.AddShortBE(0x1234);
-            bb.AddShortBE(0);
-            bb.AddUShortBE(funcList);
-            bb.AddUShortBE((ushort)Properties.Length);
+            bb.AddShortLE(0x1234);
+            bb.AddShortLE(0);
+            bb.AddUShortLE(funcList);
+            bb.AddUShortLE((ushort)Properties.Length);
 
             for (int i = 0; i < Properties.Length; i++)
                 Properties[i].Write(bb);
@@ -149,14 +149,14 @@ namespace SCI_Lib.Resources.Scripts.Sections
             if (Type == SectionType.Class)
             {
                 foreach (ushort vs in _propNamesInd)
-                    bb.AddUShortBE(vs);
+                    bb.AddUShortLE(vs);
             }
 
-            bb.AddUShortBE((ushort)FuncNamesInd.Length);
+            bb.AddUShortLE((ushort)FuncNamesInd.Length);
             foreach (ushort val in FuncNamesInd)
-                bb.AddUShortBE(val);
+                bb.AddUShortLE(val);
 
-            bb.AddShortBE(0);
+            bb.AddShortLE(0);
 
             foreach (BaseRef r in FuncCode)
                 r.Write(bb);

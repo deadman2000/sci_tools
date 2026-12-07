@@ -52,37 +52,37 @@ namespace SCI_Lib.Resources.Picture
         public void Write(ByteBuilder bb)
         {
             _offset = bb.Position;
-            bb.AddUShortBE(Size);      // 0
+            bb.AddUShortLE(Size);      // 0
             bb.AddByte(NumPriorities); // 2
             bb.AddByte(PriBandCount);  // 3
             bb.AddByte(CelCount);      // 4
             bb.AddByte(Unknown);       // 5
-            bb.AddUShortBE(XVanish);   // 6
-            bb.AddUShortBE(YVanish);   // 8
-            bb.AddUShortBE(ViewAngle); // 10
-            bb.AddIntBE(VectorDataSize); // 12
-            bb.AddIntBE(VectorDataOffset); // 16
-            bb.AddIntBE(PriCelOffset);  // 20
-            bb.AddIntBE(CtlCelOffset);  // 24
-            bb.AddIntBE(PaletteOffset); // 28
-            bb.AddIntBE(CelHeaderOffset); // 32
-            bb.AddIntBE(Unknown2);  // 36
+            bb.AddUShortLE(XVanish);   // 6
+            bb.AddUShortLE(YVanish);   // 8
+            bb.AddUShortLE(ViewAngle); // 10
+            bb.AddIntLE(VectorDataSize); // 12
+            bb.AddIntLE(VectorDataOffset); // 16
+            bb.AddIntLE(PriCelOffset);  // 20
+            bb.AddIntLE(CtlCelOffset);  // 24
+            bb.AddIntLE(PaletteOffset); // 28
+            bb.AddIntLE(CelHeaderOffset); // 32
+            bb.AddIntLE(Unknown2);  // 36
             // 40
         }
 
         internal void SetVectorPosition(ByteBuilder bb, int position)
         {
-            bb.SetIntBE(_offset + 16, position);
+            bb.SetIntLE(_offset + 16, position);
         }
 
         internal void SetPalettePosition(ByteBuilder bb, int position)
         {
-            bb.SetIntBE(_offset + 28, position);
+            bb.SetIntLE(_offset + 28, position);
         }
 
         internal void SetCellPosition(ByteBuilder bb, int position)
         {
-            bb.SetIntBE(_offset + 32, position);
+            bb.SetIntLE(_offset + 32, position);
         }
     }
 }

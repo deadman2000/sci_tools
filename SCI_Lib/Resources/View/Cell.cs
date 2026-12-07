@@ -110,8 +110,8 @@ namespace SCI_Lib.Resources.View
 
         public void WriteEVGA(ByteBuilder bb, bool isVGA)
         {
-            bb.AddUShortBE(Width);
-            bb.AddUShortBE(Height);
+            bb.AddUShortLE(Width);
+            bb.AddUShortLE(Height);
             bb.AddByte((byte)X);
             bb.AddByte((byte)Y);
             bb.AddByte(TransparentColor);
@@ -173,31 +173,31 @@ namespace SCI_Lib.Resources.View
 
         public void WriteVGA11(ByteBuilder bb)
         {
-            bb.AddUShortBE(Width);
-            bb.AddUShortBE(Height);
-            bb.AddShortBE(X);
-            bb.AddShortBE(Y);
+            bb.AddUShortLE(Width);
+            bb.AddUShortLE(Height);
+            bb.AddShortLE(X);
+            bb.AddShortLE(Y);
             bb.AddByte(TransparentColor);
             bb.AddByte((byte)(NoRLE ? 0 : 0x0a));
-            bb.AddShortBE(0);
+            bb.AddShortLE(0);
 
             if (NoRLE)
             {
-                bb.AddIntBE(Pixels.Length); // Total size
-                bb.AddIntBE(0); // RLE size
+                bb.AddIntLE(Pixels.Length); // Total size
+                bb.AddIntLE(0); // RLE size
 
                 int offsetsPos = bb.Position;
-                bb.AddIntBE(0); // Palette offset
-                bb.AddIntBE(0); // RLE offset
-                bb.AddIntBE(0); // Literals offset
-                bb.AddIntBE(0); // Per row offset
+                bb.AddIntLE(0); // Palette offset
+                bb.AddIntLE(0); // RLE offset
+                bb.AddIntLE(0); // Literals offset
+                bb.AddIntLE(0); // Per row offset
 
                 bb.AddBytes(Pixels);
 
                 // Palette
                 if (Palette != null)
                 {
-                    bb.SetIntBE(offsetsPos, bb.Position);
+                    bb.SetIntLE(offsetsPos, bb.Position);
                     Palette.Write(bb);
                 }
             }
@@ -210,27 +210,27 @@ namespace SCI_Lib.Resources.View
                 var rleData = bbRLE.GetArray();
                 var litData = bbLit.GetArray();
 
-                bb.AddIntBE(rleData.Length + litData.Length); // Total size
-                bb.AddIntBE(rleData.Length); // RLE size
+                bb.AddIntLE(rleData.Length + litData.Length); // Total size
+                bb.AddIntLE(rleData.Length); // RLE size
 
                 int offsetsPos = bb.Position;
-                bb.AddIntBE(0); // Palette offset
-                bb.AddIntBE(0); // RLE offset
-                bb.AddIntBE(0); // Literals offset
-                bb.AddIntBE(0); // Per row offset
+                bb.AddIntLE(0); // Palette offset
+                bb.AddIntLE(0); // RLE offset
+                bb.AddIntLE(0); // Literals offset
+                bb.AddIntLE(0); // Per row offset
 
                 // RLE
-                bb.SetIntBE(offsetsPos + 4, bb.Position);
+                bb.SetIntLE(offsetsPos + 4, bb.Position);
                 bb.AddBytes(rleData);
 
                 // Literals
-                bb.SetIntBE(offsetsPos + 8, bb.Position);
+                bb.SetIntLE(offsetsPos + 8, bb.Position);
                 bb.AddBytes(litData);
 
                 // Palette
                 if (Palette != null)
                 {
-                    bb.SetIntBE(offsetsPos, bb.Position);
+                    bb.SetIntLE(offsetsPos, bb.Position);
                     Palette.Write(bb);
                 }
             }

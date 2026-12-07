@@ -39,11 +39,11 @@ namespace SCI_Lib.Resources.Picture
         {
             bb.WritePicAbsCoord(ref _coord);
             var sizePos = bb.Position;
-            bb.AddShortBE(0); // Потом вернемся, чтобы записать размер данных
+            bb.AddShortLE(0); // Потом вернемся, чтобы записать размер данных
 
-            bb.AddUShortBE(Width);
-            bb.AddUShortBE(Height);
-            bb.AddShortBE(0);
+            bb.AddUShortLE(Width);
+            bb.AddUShortLE(Height);
+            bb.AddShortLE(0);
             bb.AddByte(_transpCol);
             bb.AddByte(0);
             ImageEncoder.WriteImageVGA(bb, bb, Image, Width, _transpCol);
@@ -53,7 +53,7 @@ namespace SCI_Lib.Resources.Picture
             if (size > 0xffff)
                 throw new FormatException("Too big image data");
 
-            bb.SetUShortBE(sizePos, (ushort)size);
+            bb.SetUShortLE(sizePos, (ushort)size);
         }
 
         public byte[] GetBytes()

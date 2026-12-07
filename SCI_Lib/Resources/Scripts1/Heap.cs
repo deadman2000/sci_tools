@@ -107,15 +107,15 @@ namespace SCI_Lib.Resources.Scripts1
         public override byte[] GetBytes()
         {
             ByteBuilder heap = new();
-            heap.AddUShortBE(0); // string pointers offset
-            heap.AddUShortBE((ushort)LocalVars.Length);
+            heap.AddUShortLE(0); // string pointers offset
+            heap.AddUShortLE((ushort)LocalVars.Length);
             foreach (var v in LocalVars)
-                heap.AddUShortBE(v.Value);
+                heap.AddUShortLE(v.Value);
 
             foreach (var obj in Objects)
                 obj.Write(heap);
 
-            heap.AddUShortBE(0); // End of objects
+            heap.AddUShortLE(0); // End of objects
 
             // Write strings
             var strs = Strings.OrderBy(c => c.Address).ToArray();
@@ -123,14 +123,14 @@ namespace SCI_Lib.Resources.Scripts1
                 s.Write(heap);
 
             // Write strings refs
-            heap.SetUShortBE(0, (ushort)heap.Position);
-            heap.AddUShortBE((ushort)_stringOffsets.Count);
+            heap.SetUShortLE(0, (ushort)heap.Position);
+            heap.AddUShortLE((ushort)_stringOffsets.Count);
             foreach (var addr in _stringOffsets)
-                heap.AddUShortBE(addr); // TODO replace by ref
+                heap.AddUShortLE(addr); // TODO replace by ref
 
             foreach (var kv in _stringRefs)
             {
-                heap.SetUShortBE(kv.Key, kv.Value.Address);
+                heap.SetUShortLE(kv.Key, kv.Value.Address);
             }
 
             return heap.GetArray();

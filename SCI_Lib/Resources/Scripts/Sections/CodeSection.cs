@@ -20,6 +20,11 @@ namespace SCI_Lib.Resources.Scripts.Sections
         {
             foreach (Code c in Operators)
                 c.Write(bb);
+
+            // Секции читаются словами. Нечётный код сдвигает объекты и релокацию,
+            // и SCI0 падает при загрузке скрипта.
+            if ((bb.Position & 1) != 0)
+                bb.AddByte(0);
         }
 
         public ushort ReplaceASM(string asm)
