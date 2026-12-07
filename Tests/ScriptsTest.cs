@@ -161,6 +161,61 @@ namespace Tests
         }
 
         [Test]
+        public void StringLengthChangeKeepsWordAlignment()
+        {
+            CheckStringResize(Utils.LoadConquest());
+            CheckStringResize(Utils.LoadEQ());
+        }
+
+        private static void CheckStringResize(SCIPackage package)
+        {
+            foreach (var res in package.Scripts)
+            {
+                var scr = res.GetScript() as Script;
+                if (scr?.StringSection == null || scr.StringSection.Strings.Count == 0)
+                    continue;
+
+                var original = scr.StringSection.Strings.Select(s => s.Value).ToArray();
+                scr.StringSection.Strings[0].Value = original[0] + "1";
+
+                var data = scr.GetBytes();
+                AssertSectionsWordAligned(data, $"{res.FileName} after +1");
+
+                var again = new Script(res, data);
+                var strings = again.StringSection.Strings.Select(s => s.Value).ToArray();
+                // Хвостовой нулевой байт выравнивания при чтении становится пустой строкой.
+                if (strings.Length == original.Length + 1 && strings[^1] == "")
+                    strings = strings[..^1];
+
+                ClassicAssert.AreEqual(original.Length, strings.Length, res.FileName);
+                ClassicAssert.AreEqual(original[0] + "1", strings[0], res.FileName);
+                for (int i = 1; i < original.Length; i++)
+                    ClassicAssert.AreEqual(original[i], strings[i], $"{res.FileName} string {i}");
+
+                foreach (var rel in again.Sections.OfType<RelocationSection>())
+                {
+                    foreach (var r in rel.Refs)
+                        ClassicAssert.IsNotNull(r.Reference, $"{res.FileName} reloc @{r.Address:x4} -> {r.TargetOffset:x4}");
+                }
+            }
+        }
+
+        private static void AssertSectionsWordAligned(byte[] data, string label)
+        {
+            int i = 0;
+            while (i + 4 <= data.Length)
+            {
+                ushort type = (ushort)(data[i] | (data[i + 1] << 8));
+                ushort size = (ushort)(data[i + 2] | (data[i + 3] << 8));
+                ClassicAssert.AreEqual(0, i & 1, $"{label} section @{i:x4} type {type}");
+                if (type == 0 || size < 4)
+                    break;
+                ClassicAssert.AreEqual(0, size & 1, $"{label} section @{i:x4} type {type} size {size}");
+                i += size;
+            }
+        }
+
+        [Test]
         public void StringsRefs()
         {
             SCIPackage package = Utils.LoadConquest();

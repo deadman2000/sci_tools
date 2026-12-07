@@ -1,10 +1,10 @@
-﻿using McMaster.Extensions.CommandLineUtils;
+﻿using System;
+using System.Linq;
+using McMaster.Extensions.CommandLineUtils;
 using SCI_Lib.Resources;
 using SCI_Lib.Resources.Scripts;
 using SCI_Lib.Resources.Scripts.Elements;
 using SCI_Lib.Resources.Scripts.Sections;
-using System;
-using System.Linq;
 
 namespace SCI_Tools
 {

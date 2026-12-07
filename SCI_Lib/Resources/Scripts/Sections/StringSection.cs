@@ -35,6 +35,11 @@ namespace SCI_Lib.Resources.Scripts.Sections
         {
             foreach (StringConst str in Strings)
                 str.Write(bb);
+
+            // Секции скрипта читаются как слова. Нечётный хвост сдвигает
+            // локальные переменные и таблицу релокации, и скрипт ломается при загрузке.
+            if ((bb.Position & 1) != 0)
+                bb.AddByte(0);
         }
     }
 }

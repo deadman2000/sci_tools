@@ -42,9 +42,9 @@ namespace SCI_Tools
                 res.SetFont(fnt);
                 res.SavePatch();*/
 
-                //Decompile(24);
+                Decompile(package, 230);
 
-                new ImageContextExtractor(package).ExtractAll(@"D:\Projects\TranslateWeb\Pepper\imgs");
+                //new ImageContextExtractor(package).ExtractAll(@"D:\Projects\TranslateWeb\Pepper\imgs");
 
                 // PrintAllVerbs();
 
@@ -201,7 +201,9 @@ namespace SCI_Tools
             decompiler.Optimize();
 
             //Console.WriteLine(decompiler.Decompile());
-            File.WriteAllText(@$"d:\Projects\TranslateWeb\out\{num}.cpp", decompiler.Decompile());
+            var cppPath = @$"d:\Projects\TranslateWeb\out\{num}.cpp";
+            File.WriteAllText(cppPath, decompiler.Decompile());
+            Console.WriteLine(cppPath);
         }
 
         private void CreateGraph(ushort number, GraphBuilder graph, GraphBuilder.CodeType type)
